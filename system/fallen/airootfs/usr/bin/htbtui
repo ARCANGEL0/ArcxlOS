@@ -1,4 +1,10 @@
 #!/bin/sh
+while [ -z "${HTB_TOKEN:-}" ]; do
+    printf '\n===================\nPlease insert your HackTheBox token to proceed for TUI:\n> '
+    IFS= read -r HTB_TOKEN
+    printf '\n\n==============================\n'
+done
+export HTB_TOKEN
 PYTHONPATH="/opt/htbtui/python${PYTHONPATH:+:${PYTHONPATH}}"
 export PYTHONPATH
 exec python3 /opt/htbtui/src/htbtui.py "$@"

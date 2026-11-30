@@ -26,6 +26,7 @@ QtObject {
     id: root
 
     property int signal: 0
+    property bool wifiUp: false
     property bool ethernet: false
     property string connectivity: ""
 
@@ -48,8 +49,6 @@ QtObject {
             onRead: function(l) {
                 var p = l.trim().split("|")
                 if (p.length >= 5) {
-                    var s = parseInt(p[0])
-                    root.signal = isNaN(s) || s < 0 ? 0 : s
                     root.ethernetName = p[1]
                     root.ethernet = (p[1] !== "")
                     if (p[2] !== "") root.connectivity = p[2].toLowerCase()
@@ -58,6 +57,35 @@ QtObject {
                 }
             }
         }
+    }
+
+    property var wifiPoll: Process {
+        command: ["sh", "-c",
+            "nmcli -t -f ACTIVE,SIGNAL dev wifi list --rescan no 2>/dev/null; " +
+            "nmcli -t -f TYPE,STATE dev 2>/dev/null"]
+        running: false
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var up = false
+                var sig = 0
+                for (const raw of text.split("\n")) {
+                    const line = raw.trim()
+                    if (line.startsWith("yes:")) {
+                        up = true
+                        sig = parseInt(line.slice(4)) || 0
+                    } else if (line === "wifi:connected") {
+                        up = true
+                    }
+                }
+                root.wifiUp = up
+                root.signal = up ? Math.max(1, sig) : 0
+            }
+        }
+    }
+
+    property var wifiTimer: Timer {
+        interval: 2000; running: true; repeat: true; triggeredOnStart: true
+        onTriggered: root.wifiPoll.running = true
     }
 
     property var pollTimer: Timer {

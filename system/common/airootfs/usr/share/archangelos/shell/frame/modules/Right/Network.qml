@@ -41,7 +41,7 @@ Item {
 
     readonly property string _netIcon: {
         if (_ethernet) return _limited ? "󰅢" : ""
-        if (_signal <= 0) return "󰤭"
+        if (!NetworkService.wifiUp) return "󰤭"
         if (_limited) return ""
 
         if (_signal > 75) return "󰤨"
@@ -51,7 +51,7 @@ Item {
     }
 
     readonly property color _netColor: {
-        if (!_ethernet && _signal <= 0) return Qt.rgba(Theme.text.r,Theme.text.g,Theme.text.b,0.28)
+        if (!_ethernet && !NetworkService.wifiUp) return Qt.rgba(Theme.text.r,Theme.text.g,Theme.text.b,0.28)
         if (_connectivity === "none")   return Theme.error
         if (_limited)                   return "#f5c47a"
         return hov.hovered ? Theme.active : Theme.text

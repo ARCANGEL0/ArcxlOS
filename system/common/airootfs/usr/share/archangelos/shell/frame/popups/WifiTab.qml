@@ -94,9 +94,6 @@ Item {
                 if (secC < 0) return
                 var signalStr = t2.substring(secC + 1)
                 var t3        = t2.substring(0, secC)
-                var freqC     = t3.lastIndexOf(":")
-                if (freqC < 0) return
-                var freqStr   = t3.substring(freqC + 1)
                 var firstC    = t3.indexOf(":")
                 if (firstC < 0) return
                 var inUseStr  = t3.substring(0, firstC)
@@ -104,16 +101,14 @@ Item {
                 if (ssid === "" || ssid === "--") return
                 var inUse   = inUseStr.trim() === "*"
                 var signal  = parseInt(signalStr.trim()) || 0
-                var freq    = parseInt(freqStr.trim()) || 0
                 var secured = security.trim() !== "" && security.trim() !== "--"
-                var band = freq >= 4900 ? "5 GHz" : (freq >= 2400 ? "2.4 GHz" : "")
+                var band = ""
                 var nets = root._networks.slice()
                 var found = false
                 for (var i = 0; i < nets.length; i++) {
                     if (nets[i].ssid === ssid) {
                         if (inUse || signal > nets[i].signal) {
                             nets[i] = { ssid: ssid, signal: signal, secured: secured, inUse: inUse, band: band }
-                            if (nets[i].frequency) nets[i].frequency = freq
                         }
                         found = true; break
                     }
@@ -156,8 +151,11 @@ Item {
         id: passProc
         command: []
         running: false
+        stdinEnabled: true
+        stdout: StdioCollector { id: passStdout }
         stderr: StdioCollector { id: passStderr }
         onExited: function(code, status) {
+            passProc.stdinEnabled = true
             root._connectingTo = ""
             if (code !== 0) {
                 // failed (e.g. wrong password): keep the password prompt open for retry
@@ -165,7 +163,7 @@ Item {
                 np[passProc._ssid] = true
                 root._needsPassword = np
                 root._expandSsid = passProc._ssid
-                console.warn("wifi connect failed:", passStderr.text.trim())
+                console.warn("wifi connect failed:", (passStdout.text + passStderr.text).trim())
             } else {
                 root._expandSsid = ""
             }
@@ -231,7 +229,7 @@ Item {
         if (_scanning || !root._wifiEnabled) return
         _scanning = true; _networks = []
         scanProc.command = ["bash", "-c",
-            "nmcli -t -f IN-USE,SSID,FREQ,SIGNAL,SECURITY dev wifi list " +
+            "nmcli -t -f IN-USE,SSID,SIGNAL,SECURITY dev wifi list " +
             (rescan ? "--rescan yes" : "--rescan no") + " 2>/dev/null"]
         scanProc.running = false; scanProc.running = true
     }
@@ -272,9 +270,10 @@ Item {
         root._needsPassword = np
         // positional args, so quotes/specials in ssid/password can't break the command
         passProc._ssid = ssid
-        passProc.command = ["bash", "-c",
-            "nmcli dev wifi connect \"$1\" password \"$2\" 2>&1", "sh", ssid, password]
+        passProc.command = ["nmcli", "--ask", "device", "wifi", "connect", ssid]
         passProc.running = false; passProc.running = true
+        passProc.write(password + "\n")
+        passProc.stdinEnabled = false
     }
 
     Component.onCompleted: { _checkRadio(); _scan(false) }

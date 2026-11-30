@@ -41,7 +41,7 @@ Column {
         },
         {
             label:   "Reboot     ",
-            icon:    "↺",
+            icon:    "󰑐",
             danger:  true,
             confirm: true,
             title:   "Reboot?",
@@ -149,6 +149,7 @@ Column {
 
                 Text {
                     text:           modelData.icon
+                    font.family:    "Symbols Nerd Font"
                     font.pixelSize: Math.round(16 * localScale)
                     color:          modelData.danger && (hov.hovered || isSelected) ? "white" : (hov.hovered || isSelected)?"#000000":Theme.text
                     anchors.verticalCenter: parent.verticalCenter
