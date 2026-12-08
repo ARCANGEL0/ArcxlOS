@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+src=/usr/share/kasasagi
+skel=/etc/skel
+
+mkdir -p "$skel/.config" "$skel/.local/bin"
+for name in hypr quickshell kitty cava yazi satty fastfetch helix; do
+  mkdir -p "$skel/.config/$name"
+  cp -a "$src/home/.config/$name/." "$skel/.config/$name/"
+done
+for name in grimblast place snow; do
+  cp -a "$src/bin/$name" "$skel/.local/bin/"
+done
+cp -a "$src/home/.local/bin/." "$skel/.local/bin/"
+mkdir -p "$skel/.config/systemd/user"
+cp -a "$src/share/signal-radio.service" "$skel/.config/systemd/user/"
+mkdir -p "$skel/.config/kasasagi/Kvantum" "$skel/.config/Kvantum" "$skel/.local/share/color-schemes"
+cp -a "$src/share/session.lua" "$skel/.config/kasasagi/session.lua"
+cp -a "$src/share/color-schemes/Replika.colors" "$skel/.local/share/color-schemes/"
+cat "$src/share/color-schemes/Replika.colors" "$src/share/kde/kdeglobals" > "$skel/.config/kdeglobals"
+cp -a "$skel/.config/kdeglobals" "$skel/.config/kasasagi/kdeglobals"
+printf '[General]\ntheme=Replika\n' > "$skel/.config/kasasagi/Kvantum/kvantum.kvconfig"
+for name in Replika Bartmoss Covert; do
+  cp -a "$src/share/kvantum/$name" "$skel/.config/Kvantum/"
+done
+
+papirus=/usr/share/icons/Papirus
+icons="$skel/.local/share/icons"
+if [ -d "$papirus" ]; then
+  dest="$icons/Papirus-Replika"
+  mkdir -p "$dest"
+  for places in "$papirus"/*/places; do
+    [ -d "$places" ] || continue
+    size="$(basename "$(dirname "$places")")"
+    [ -L "$papirus/$size" ] && continue
+    for file in "$places"/*.svg; do
+      [ -L "$file" ] || continue
+      target="$(basename "$(readlink -f "$file")")"
+      case "$target" in
+        folder-blue.svg|folder-blue-*.svg|user-blue-*.svg) ;;
+        *) continue ;;
+      esac
+      mkdir -p "$dest/$size/places"
+      ln -sfn "$places/${target/-blue/-bluegrey}" "$dest/$size/places/$(basename "$file")"
+    done
+  done
+  for link in "$papirus"/*@2x; do
+    [ -L "$link" ] || continue
+    [ -d "$dest/$(readlink "$link")" ] && ln -sfn "$(readlink "$link")" "$dest/$(basename "$link")"
+  done
+  sed -e 's/^Name=.*/Name=Papirus-Replika/' -e 's/^Inherits=.*/Inherits=Papirus-Dark,breeze-dark,hicolor/' "$papirus/index.theme" > "$dest/index.theme"
+  command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q "$dest" || true
+fi
+
+mkdir -p /usr/share/sddm/themes
+cp -a "$src/share/sddm/replika" /usr/share/sddm/themes/
+mkdir -p /etc/sddm.conf.d
+rm -f /etc/sddm.conf.d/10-archangelos.conf
+printf '[Theme]\nCurrent=replika\n' > /etc/sddm.conf.d/zz-kasasagi.conf
+mkdir -p /var/lib/sddm
+printf '[Last]\nSession=/usr/share/wayland-sessions/hyprland.desktop\nUser=liveuser\n' > /var/lib/sddm/state.conf
+chown -R sddm:sddm /var/lib/sddm 2>/dev/null || true
+
+mkdir -p /usr/local/share/fonts/kasasagi
+install -m644 "$skel/.local/share/fonts/kasasagi/unscii-16.otf" /usr/local/share/fonts/kasasagi/
+plymouth-set-default-theme replika
+install -Dm644 "$src/share/plymouth/splash-feed.service" /etc/systemd/system/kasasagi-splash-feed.service
+systemctl enable kasasagi-splash-feed.service
+fc-cache -f >/dev/null 2>&1 || true
