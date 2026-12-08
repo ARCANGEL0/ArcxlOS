@@ -1,0 +1,13 @@
+theme = "mode"
+
+[editor.soft-wrap]
+enable = true
+wrap-indicator = ""
+
+[keys.normal.space]
+# paste the clipboard image into assets/ beside the file and insert a markdown link
+i = ':insert-output sh ~/.config/helix/paste-image.sh "%{buffer_name}"'
+
+[keys.normal.space.b]
+e = ":pipe base64 -w0"
+d = ":pipe base64 -d"

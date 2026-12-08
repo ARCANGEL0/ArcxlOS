@@ -1,0 +1,15 @@
+#!/bin/sh
+# snow: Replika's backdrop snow by hand, or given back to the site's live weather.
+#   snow 0.8          a heavy fall (0 clear .. 1 a storm; from 0.8 the air thickens too)
+#   snow line 1500    the snowline at 1500 m (snow lies above it); snow line off: the measured one again
+#   snow fresh 1      fresh snow, 0 dry .. 1 buried; snow fresh off: the last days' snowfall again
+#   snow off          all of it back to the live weather
+#   snow              how it stands
+case "${1:-}" in
+  "") qs ipc call survey weather ;;
+  off|live) qs ipc call survey snow off ;;
+  line) qs ipc call survey snowline "${2:-off}" ;;
+  fresh) qs ipc call survey freshness "${2:-off}" ;;
+  -h|--help) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) qs ipc call survey snow "$1" ;;
+esac

@@ -1,0 +1,12 @@
+{
+  "bg": "#151515",
+  "surface": "#1b1b1b",
+  "border": "#4a4a4a",
+  "muted": "#7e7f7c",
+  "fg": "#ffffff",
+  "accent": "#D41900",
+  "accentFg": "#D41900",
+  "bad": "#D41900",
+  "good": "#ffffff",
+  "viz": "#7e7f7c"
+}

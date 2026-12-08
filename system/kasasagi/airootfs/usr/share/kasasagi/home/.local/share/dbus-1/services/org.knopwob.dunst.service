@@ -1,0 +1,6 @@
+# Disabled: Quickshell is the notification daemon (~/.config/quickshell/Notifs.qml).
+# Without this, dunst would auto-start whenever Quickshell is down and keep the
+# notification name after it comes back. Delete this file to allow auto-start again.
+[D-BUS Service]
+Name=org.freedesktop.Notifications
+Exec=/bin/false

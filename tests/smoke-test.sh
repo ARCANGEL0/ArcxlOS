@@ -26,6 +26,22 @@ for ed in home gaming fallen; do
     note "ok" "$f"; else note "FAIL" "$f"; fail=1; fi
 done
 
+echo "== Kasasagi profiles exclude ArcShell =="
+for ed in fallen-kasasagi gaming-kasasagi; do
+  for path in usr/share/archangelos/engine usr/share/archangelos/shell usr/share/archangelos/launcher usr/bin/archangelos-engine-init usr/bin/archangelos-shell; do
+    if [ -e "system/$ed/airootfs/$path" ]; then
+      note "FAIL" "$ed contains $path"; fail=1
+    fi
+  done
+  for path in usr/lib/archangelos/kasasagi-setup usr/share/kasasagi/LICENSE usr/share/kasasagi/CREDITS.md; do
+    if [ -f "system/$ed/airootfs/$path" ]; then
+      note "ok" "$ed/$path"
+    else
+      note "FAIL" "$ed missing $path"; fail=1
+    fi
+  done
+done
+
 echo "== no stale configs/ or bin/lib-less script paths =="
 if grep -rIn --include='*.sh' 'AX_ROOT}/configs' bin build.sh 2>/dev/null | grep -q .; then
   note "FAIL" "stale AX_ROOT}/configs reference"; fail=1

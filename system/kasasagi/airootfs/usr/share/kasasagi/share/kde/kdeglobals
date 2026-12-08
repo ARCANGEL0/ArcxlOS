@@ -1,0 +1,15 @@
+[General]
+ColorScheme=Replika
+AccentColor=2,185,236
+TerminalApplication=kitty
+TerminalService=kitty.desktop
+font=MesloLGS Nerd Font Mono,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+menuFont=MesloLGS Nerd Font Mono,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+toolBarFont=MesloLGS Nerd Font Mono,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+smallestReadableFont=MesloLGS Nerd Font Mono,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+fixed=MesloLGS Nerd Font,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+[Icons]
+Theme=Pixelitos-Replika
+[KDE]
+widgetStyle=kvantum
+SingleClick=false

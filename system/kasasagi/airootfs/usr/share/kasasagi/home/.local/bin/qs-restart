@@ -1,0 +1,52 @@
+#!/bin/sh
+# Restart Quickshell safely: never while the screen is locked, and only after the config has loaded cleanly in a
+# throwaway instance (a config that fails to load would otherwise crash-loop the watchdog, run.sh, and with the screen
+# locked leave hyprlock and no shell). The restart itself goes through the watchdog: `qs kill`, run.sh brings it back.
+# Usage: qs-restart [-n]   (-n: only the checks, no restart)
+config="${QS_RESTART_CONFIG:-$HOME/.config/quickshell/shell.qml}"   # override: for testing the checks
+state="${XDG_STATE_HOME:-$HOME/.local/state}/quickshell"
+
+if [ -e "$state/locked" ]; then
+    echo "qs-restart: the screen is locked, not restarting" >&2
+    exit 1
+fi
+
+# the trial: a second instance for a few seconds, read for errors
+trial=$(QS_DISABLE_CRASH_HANDLER=1 timeout 8 qs -p "$config" 2>&1)
+errors=$(printf '%s\n' "$trial" | grep -E "ERROR|caused by" | sed 's/\x1b\[[0-9;]*m//g')
+if [ -n "$errors" ]; then
+    echo "qs-restart: the config doesn't load, not restarting:" >&2
+    printf '%s\n' "$errors" >&2
+    exit 1
+fi
+if ! printf '%s\n' "$trial" | grep -q "Configuration Loaded"; then
+    echo "qs-restart: the trial didn't report a load within 8 s, not restarting" >&2
+    exit 1
+fi
+echo "qs-restart: config loads cleanly"
+[ "$1" = "-n" ] && exit 0
+
+# the watchdog does the restart; start it if it isn't running
+if ! pgrep -f "quickshell/run.sh" >/dev/null; then
+    echo "qs-restart: the watchdog wasn't running, starting it"
+    setsid -f "$HOME/.config/quickshell/run.sh" >/dev/null 2>&1 </dev/null
+    sleep 1
+fi
+# the process name: .quickshell-wra (NixOS's wrapper), qs or quickshell elsewhere
+old=$(pgrep -x '(\.quickshell-wra|qs|quickshell)' | head -1)
+qs kill >/dev/null 2>&1
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+    sleep 1
+    # a new process first: right after the kill, `qs log` can still be the old instance's
+    new=$(pgrep -x '(\.quickshell-wra|qs|quickshell)' | head -1)
+    [ -n "$new" ] && [ "$new" != "$old" ] || continue
+    if qs log 2>/dev/null | grep -q "Configuration Loaded"; then
+        echo "qs-restart: restarted"
+        # a mako still running can take the notification name during the restart: stop it (the shell takes the name back
+        # once it lets go)
+        pkill -x mako 2>/dev/null && echo "qs-restart: stopped mako (it had taken the notification service)"
+        exit 0
+    fi
+done
+echo "qs-restart: the shell didn't come back within 10 s; check: journalctl --user -t quickshell-run" >&2
+exit 1

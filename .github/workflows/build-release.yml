@@ -18,6 +18,8 @@ on:
           - gaming
           - fallen
           - netinstall
+          - fallen-kasasagi
+          - gaming-kasasagi
       publish:
         description: Upload the ISO(s) to SourceForge
         required: false
@@ -42,7 +44,7 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.edition }}" != "all" ]; then
             echo 'editions=["${{ inputs.edition }}"]' >> "$GITHUB_OUTPUT"
           else
-            echo 'editions=["home","gaming","fallen","netinstall"]' >> "$GITHUB_OUTPUT"
+            echo 'editions=["home","gaming","fallen","netinstall","fallen-kasasagi","gaming-kasasagi"]' >> "$GITHUB_OUTPUT"
           fi
           if [ "${{ github.ref_type }}" = "tag" ]; then
             echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
@@ -126,6 +128,8 @@ jobs:
             gaming)     base="archangelos-game-edition" ;;
             fallen)     base="archangelos-fallen" ;;
             netinstall) base="archangelos-netinstall" ;;
+            fallen-kasasagi) base="archangelos-fallen-kasasagi" ;;
+            gaming-kasasagi) base="archangelos-gaming-kasasagi" ;;
           esac
           asset="${base}-${VERSION}.iso"
           iso="$(sudo find /mnt/axbuild/$EDITION/out -maxdepth 1 -name '*.iso' | head -n 1)"

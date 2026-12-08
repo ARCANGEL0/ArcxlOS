@@ -1,0 +1,9 @@
+# The login screen and boot splash, for ./kasasagi install --entrench. Same columns as share/deps.
+
+# arch                     fedora                          for
+sddm                       sddm                            login screen
+weston                     weston                          the login screen's compositor
+qt6-wayland                qt6-qtwayland                   the login screen on Wayland
+plymouth                   plymouth                        boot splash
+-                          plymouth-plugin-script          the splash's theme engine
+-                          plymouth-plugin-label           the splash's text

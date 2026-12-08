@@ -1,0 +1,246 @@
+#!/bin/bash
+
+set -eu
+
+sed -i 's/#\(en_US\.UTF-8\)/\1/' /etc/locale.gen
+locale-gen
+
+ln -sf /usr/share/zoneinfo/UTC /etc/localtime
+
+sed -i 's|#Server https://ftp.halifax|Server https://ftp.halifax|g' \
+  /etc/pacman.d/mirrorlist
+
+sed -i 's/#\(Storage=\)auto/\1volatile/' /etc/systemd/journald.conf
+
+sed -i 's|#XferCommand = /usr/bin/archangelos-hyperdl.sh|XferCommand = /usr/bin/archangelos-hyperdl.sh|g' /etc/pacman.conf
+sed -i 's|^ParallelDownloads =|#ParallelDownloads =|g' /etc/pacman.conf
+
+sed -i 's/#\(HandleSuspendKey=\)suspend/\1ignore/' /etc/systemd/logind.conf
+sed -i 's/#\(HandleHibernateKey=\)hibernate/\1ignore/' /etc/systemd/logind.conf
+sed -i 's/#\(HandleLidSwitch=\)suspend/\1ignore/' /etc/systemd/logind.conf
+
+enabled_services=('choose-mirror.service' 'archangelos-power-mode.service' 'firewalld.service' 'sddm.service' 'pacman-init' 'archangelos-update.timer'
+  'NetworkManager' 'irqbalance' 'vboxservice' 'power-profiles-daemon.service')
+systemctl enable ${enabled_services[@]}
+systemctl set-default graphical.target
+
+if [ ! -d /root ]; then
+  mkdir /root
+  chmod 700 /root && chown -R root:root /root
+fi
+
+echo "blacklist pcspkr" > /etc/modprobe.d/nobeep.conf
+
+rm -f /etc/udev/rules.d/81-dhcpcd.rules
+systemctl disable dhcpcd sshd rpcbind.service systemd-networkd.service systemd-networkd-wait-online.service NetworkManager-wait-online.service systemd-resolved.service iwd.service
+
+rm -f /etc/systemd/system/getty@tty1.service.d/autologin.conf
+rm -f /root/{.automated_script.sh,.zlogin}
+
+echo "root:live" | chpasswd
+
+if [ -f /usr/share/blackarch/config/bash/bashrc ]; then
+  cp /usr/share/blackarch/config/bash/bashrc /etc/skel/.bashrc
+  cp /usr/share/blackarch/config/bash/bash_profile /etc/skel/.bash_profile
+  cp /usr/share/blackarch/config/zsh/zshrc /etc/skel/.zshrc
+else
+  cat > /etc/skel/.bashrc << 'BASHEOF'
+[[ $- != *i* ]] && return
+alias ls='ls --color=auto'
+alias grep='grep --color=auto'
+alias ll='ls -laf'
+PS1='[\u@\h \W]\$ '
+fastfetch
+BASHEOF
+  cp /etc/skel/.bashrc /etc/skel/.bash_profile
+  cat > /etc/skel/.zshrc << 'ZSHEOF'
+autoload -Uz compinit && compinit
+alias ls='ls --color=auto'
+alias grep='grep --color=auto'
+alias ll='ls -laf'
+PROMPT='%F{cyan}%n%f@%F{blue}%m%f %F{green}%~%f %# '
+fastfetch
+ZSHEOF
+fi
+
+id -u liveuser &>/dev/null || useradd -m -g users -G wheel,power,audio,video,storage -s /bin/fish liveuser
+usermod -s /bin/fish liveuser
+useradd -D -s /bin/fish
+passwd -d liveuser
+ln -sf /usr/share/kasasagi/home/.config/quickshell/icons/boot-logo.png /home/liveuser/.face 2>/dev/null || true
+mkdir -p /etc/skel/Desktop /home/liveuser/Desktop
+chown -R liveuser:users /home/liveuser/Desktop
+chmod -R 755 /home/liveuser/Desktop
+
+ln -sf /usr/share/applications/archangelos-gui-installer.desktop /etc/skel/Desktop/archangelos-gui-installer.desktop 2>/dev/null || true
+ln -sf /usr/share/applications/archangelos-cli-installer.desktop /etc/skel/Desktop/archangelos-cli-installer.desktop 2>/dev/null || true
+ln -sf /usr/share/applications/archangelos-gui-installer.desktop /home/liveuser/Desktop/archangelos-gui-installer.desktop 2>/dev/null || true
+ln -sf /usr/share/applications/archangelos-cli-installer.desktop /home/liveuser/Desktop/archangelos-cli-installer.desktop 2>/dev/null || true
+ln -sf /usr/share/applications/wps-office-prometheus.desktop /home/liveuser/Desktop/office.desktop 2>/dev/null || true
+chmod +x /etc/skel/Desktop/*.desktop /home/liveuser/Desktop/*.desktop 2>/dev/null || true
+
+cp -r /etc/skel/. /root/.
+
+pacman -Syy --noconfirm || true
+
+# Drop the chroot package cache before the AUR phase: the base install leaves
+# multi-GB of downloaded packages here and the source builds need the headroom.
+pacman -Scc --noconfirm || true
+rm -rf /var/cache/pacman/pkg/* 2>/dev/null || true
+
+# Bootstrap the AUR helpers from AUR (yay-bin/paru-bin are prebuilt) so AUR
+# installs work in-chroot. Both ship on the ISO; either can drive installs.
+if { ! command -v yay >/dev/null 2>&1 || ! command -v paru >/dev/null 2>&1; } && id -u liveuser >/dev/null 2>&1; then
+  pacman -S --noconfirm --needed git base-devel || echo "  [warn] git/base-devel install failed - AUR bootstrap will fail" >&2
+  for helper in yay-bin paru-bin; do
+    command -v "${helper%-bin}" >/dev/null 2>&1 && continue
+    for attempt in 1 2 3; do
+      rm -rf "/tmp/$helper"
+      # -U stays visible and installs only the versioned package: the "-debug"
+      # split package (also matched by a bare glob) fails the whole -U, and a
+      # silenced error here once cost every AUR package on the image.
+      if su - liveuser -c "git clone --depth 1 https://aur.archlinux.org/$helper.git /tmp/$helper && cd /tmp/$helper && makepkg -s --noconfirm" \
+        && pacman -U --noconfirm "/tmp/$helper/${helper}-"[0-9]*.pkg.tar.zst; then
+        break
+      fi
+      echo "  [warn] $helper bootstrap attempt $attempt failed" >&2
+      sleep 5
+    done
+    rm -rf "/tmp/$helper"
+  done
+  command -v yay >/dev/null 2>&1 || command -v paru >/dev/null 2>&1 \
+    || echo "  [warn] no AUR helper - AUR packages (yorha's astal deps included) will be missing" >&2
+fi
+pacman-key --init || true
+pacman-key --populate archlinux || true
+pacman -Fyy || true
+updatedb || true
+sync
+
+/usr/lib/archangelos/kasasagi-setup
+
+for target in /home/liveuser/.config/mimeapps.list /root/.config/mimeapps.list /etc/skel/.config/mimeapps.list; do
+  mkdir -p "$(dirname "$target")"
+  grep -q '^\[Default Applications\]' "$target" 2>/dev/null || printf '[Default Applications]\n' >> "$target"
+  grep -q '^inode/directory=' "$target" 2>/dev/null || \
+    sed -i '/^\[Default Applications\]/a inode/directory=org.kde.dolphin.desktop' "$target"
+done
+chown liveuser:users /home/liveuser/.config/mimeapps.list 2>/dev/null || true
+
+if [ -d /usr/share/wayland-sessions ] && [ -f /usr/share/wayland-sessions/hyprland.desktop ]; then
+  sed -i 's|^Name=.*|Name=ArchangelOS Gaming Kasasagi (Hyprland)|' /usr/share/wayland-sessions/hyprland.desktop
+fi
+
+# ArchangelOS: install curated apps (prebuilt from chaotic-aur, fallback to AUR build)
+# AX slim: the AUR step installs through the live /etc/pacman.conf, which (unlike the
+# build's own pacman.conf) has no NoExtract - skip docs/help/translations for it too, then
+# restore the file so installed systems keep normal pacman behaviour.
+cp -f /etc/pacman.conf /etc/pacman.conf.ax-orig
+sed -i '/^\[options\]/a NoExtract = usr/share/doc/* usr/share/gtk-doc/* usr/share/help/* usr/share/man/* usr/share/info/*\nNoExtract = usr/share/locale/* !usr/share/locale/en_US/* !usr/share/locale/locale.alias' /etc/pacman.conf
+AUR_PKGS="anki cliamp mpvpaper aseprite bottles duckstation dxvk-bin frozen-bubble geogebra gpu-viewer hedgewars heroic-games-launcher-bin jupyterlab lact lbreakout2 legendary mission-center pcsx2 playonlinux proton-mail-bin proton-pass-bin proton-vpn-gtk-app protonplus protonup-qt steamcmd streamlink-twitch-gui-bin umu-launcher vkbasalt vkd3d-proton-bin warpinator wps-office zotero-bin game-devices-udev"
+if [ -d /home/liveuser ]; then
+  h=yay; command -v yay >/dev/null 2>&1 || h=paru
+  if command -v "$h" >/dev/null 2>&1; then
+    for p in $AUR_PKGS; do
+      pacman -S --noconfirm --needed "$p" 2>/dev/null \
+        || su - liveuser -c "$h -S --noconfirm --needed --cleanafter $p" \
+        || echo "  [warn] could not install $p" >&2
+      # Wipe the build tree after every package. The helper's --cleanafter removes
+      # the extracted source, but the cloned repos + downloaded tarballs still pile
+      # up across ~34 source builds; clearing each round keeps the peak flat
+      # instead of letting it grow to tens of GB by the last package.
+      rm -rf /home/liveuser/.cache/yay/* /home/liveuser/.cache/paru/* 2>/dev/null || true
+    done
+  else
+    echo "  [warn] no AUR helper installed - skipping the curated AUR package list" >&2
+  fi
+  rm -rf /home/liveuser/.cache/yay/* /home/liveuser/.cache/paru/* 2>/dev/null || true
+fi
+mv -f /etc/pacman.conf.ax-orig /etc/pacman.conf
+# AX slim: drop the toolchain caches the AUR source builds leave behind (cargo, rustup,
+# go, npm, NuGet, cabal, gradle, pip) - otherwise they ship inside the ISO.
+for h in /home/liveuser /root; do
+  rm -rf "$h"/.cache/* "$h"/.cargo "$h"/.rustup "$h"/go "$h"/.npm "$h"/.nuget \
+         "$h"/.cabal "$h"/.ghcup "$h"/.stack "$h"/.gradle "$h"/.m2 "$h"/.dotnet \
+         "$h"/.local/share/NuGet "$h"/.local/share/pnpm "$h"/.bun 2>/dev/null || true
+done
+rm -rf /tmp/* /var/tmp/* 2>/dev/null || true
+
+ln -sf /etc/fonts/conf.avail/* /etc/fonts/conf.d 2>/dev/null || true
+rm -f /etc/fonts/conf.d/05-reset-dirs-sample.conf
+rm -f /etc/fonts/conf.d/09-autohint-if-no-hinting.conf
+
+fc-cache -f /usr/share/fonts/archangelos >/dev/null 2>&1 || true
+fc-cache -f >/dev/null 2>&1 || true
+
+default_java=$(archlinux-java status 2>/dev/null | grep -o 'java-[a-zA-Z0-9/-]\+' | head -n 1 || true)
+if [ -n "$default_java" ]; then
+  archlinux-java set "$default_java" || true
+fi
+
+gdk-pixbuf-query-loaders --update-cache || true
+
+echo 'ArchangelOS' > /etc/arch-release
+
+default_hotload="/usr/share/backgrounds/archangelos/wallpapers/default.png"
+if [ -f /etc/archangelos/wallpaper.conf ]; then
+  . /etc/archangelos/wallpaper.conf 2>/dev/null || true
+  default_hotload="$POOL_DIR/$HOTLOAD_IMAGE"
+fi
+find /etc/skel/.config/ /root/.config/ /etc/xdg/ -name "*.xml" 2>/dev/null | while read -r config_file; do
+  sed -i "s|/usr/share/backgrounds/[^\"]*|$default_hotload|g" "$config_file" 2>/dev/null || true
+done
+
+for dest_dir in "/usr/share/backgrounds/xfce" "/usr/share/xfce4/backdrops"; do
+  mkdir -p "$dest_dir"
+  rm -f "$dest_dir"/* 2>/dev/null || true
+  find /usr/share/backgrounds/archangelos/wallpapers -maxdepth 1 -type f -exec cp -f {} "$dest_dir/" \; 2>/dev/null || true
+done
+
+if [ -f /usr/bin/blackarch-install ] && [ ! -L /usr/bin/blackarch-install ]; then
+  mv /usr/bin/blackarch-install /usr/bin/blackarch-install-original
+fi
+ln -sf /usr/bin/archangelos-installer /usr/bin/blackarch-install 2>/dev/null || true
+
+if grep -q '^wireshark:' /etc/group; then
+  usermod -aG wireshark liveuser
+  if [ -f /usr/bin/dumpcap ]; then
+    chgrp wireshark /usr/bin/dumpcap
+    chmod 4755 /usr/bin/dumpcap
+  fi
+fi
+
+ghostWork=$(mktemp -d)
+if command -v go >/dev/null 2>&1 && git clone --depth 1 https://github.com/ARCANGEL0/Ghost "$ghostWork/src" >/dev/null 2>&1; then
+  ( cd "$ghostWork/src" \
+    && GOPATH="$ghostWork/go" GOCACHE="$ghostWork/cache" GOFLAGS=-trimpath CGO_ENABLED=0 \
+       go build -ldflags "-s -w" -o /usr/local/bin/ghost . ) \
+    && chmod 755 /usr/local/bin/ghost \
+    || echo "  [warn] ghost build failed" >&2
+else
+  echo "  [warn] ghost source unavailable" >&2
+fi
+chmod -R u+w "$ghostWork" 2>/dev/null || true
+rm -rf "$ghostWork"
+
+cp -rf /etc/skel/. /home/liveuser/
+cp -rf /etc/skel/. /root/
+chown -R liveuser:users /home/liveuser
+chown -R root:root /root
+
+orphans="$(pacman -Qtdq 2>/dev/null || true)"
+[ -n "$orphans" ] && pacman -Rns --noconfirm $orphans 2>/dev/null || true
+
+pacman -Scc --noconfirm
+rm -rf /var/cache/pacman/pkg/*
+
+rm -rf /var/lib/pacman/sync/*
+
+rm -rf /root/.cache/*
+find /var/log -type f -exec truncate -s 0 {} +
+
+# AX slim: log what the image weighs before it is compressed, so a size regression in CI
+# shows exactly which directory grew.
+echo "== ArchangelOS rootfs size report =="
+du -xh --max-depth=3 / 2>/dev/null | sort -h | tail -40 || true
+sync

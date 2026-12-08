@@ -1,0 +1,34 @@
+alias ..="cd .."
+alias ...="cd ../.."
+alias dl='cd "$(xdg-user-dir DOWNLOAD 2>/dev/null || echo ~/Downloads)"'
+alias h="history"
+alias v="vim"
+alias l="ls -lFG --color=auto"
+alias ls="ls -FG --color=auto"
+alias la="ls -laFG"
+alias grep='grep --color=auto '
+#alias cp='cp -i'
+alias mv='mv -i'
+alias rm='rm -v'
+alias pullall='find . -type d -depth 1 -exec git --git-dir={}/.git --work-tree=$PWD/{} pull \;'
+alias tf="tofu"
+alias ap="ansible-playbook"
+alias dc='docker-compose'
+alias d="docker"
+alias t="tmux new -A -s main"
+#alias bat="batcat"
+#alias cat="bat -p"
+alias k="kubectl"
+alias watch='watch '
+alias tree="tree -C"
+alias pipenv-list='for venv in ~/.local/share/virtualenvs/* ; do basename $venv; cat $venv/.project | sed "s/\(.*\)/\t\1\n/" ; done'
+alias cleanup="find . -name '*.DS_Store' -type f -ls -delete"
+alias afk="open -a /System/Library/CoreServices/ScreenSaverEngine.app"
+alias gcob='git branch | fzf | xargs git checkout'
+alias preview='fzf --preview "bat --color=always --style=numbers --line-range=:500 {}"'
+alias brewup='brew update && brew upgrade && cd ~/dev/personal/dotfiles && brew bundle && brew autoremove && brew cleanup'
+alias napster='yt-dlp -x --audio-format best -o "%(title)s.%(ext)s" --embed-thumbnail --embed-metadata --parse-metadata "playlist_index:%(track_number)s"'
+# Check the weather on Hermosillo city
+alias ip='ip -c=auto'
+# df human readable 
+alias df='df -h'

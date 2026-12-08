@@ -1,0 +1,152 @@
+# Boot screen: a retro system header, then the live systemd unit log (fed in by the
+# boot-splash-feed service through `plymouth display-message`). Text only on black; red only for the generation number,
+# the codename and the logo. Running phrases in normal case, names and readouts in capitals.
+
+W = Window.GetWidth();
+H = Window.GetHeight();
+Window.SetBackgroundTopColor(0, 0, 0);
+Window.SetBackgroundBottomColor(0, 0, 0);
+
+# Unscii 16 is an 8x16 pixel font: whole multiples of 12pt (16px) keep the pixels crisp
+FONT = "unscii";
+k = Math.Int(H / 450 + 0.5);
+if (k < 1) k = 1;
+size = 12 * k;
+pitch = 24 * k;
+mx = Math.Int(W * 0.045);
+
+fun txt(str, r, g, b, pt) {
+    return Image.Text(str, r, g, b, 1, FONT + " " + pt);
+}
+
+# every sprite and image is kept in a global list: this plymouth frees any object only a function
+# local refers to, so a sprite made inside a function has to be stored in a global to stay on screen
+kept_n = 0;
+
+fun put(str, r, g, b, x, y) {
+    n = global.kept_n;
+    global.kept_img[n] = txt(str, r, g, b, size);
+    global.kept[n] = Sprite(global.kept_img[n]);
+    global.kept[n].SetPosition(x, y, 10);
+    global.kept_n = n + 1;
+    return global.kept_img[n];
+}
+
+# --- header: logo over the vertical kanji, in the right column --------------
+title = Image("title.png");
+title_h = Math.Int(H * 0.58);
+title = title.Scale(Math.Int(title.GetWidth() * title_h / title.GetHeight()), title_h);
+logo = Image("logo.png");
+logo = logo.Scale(title.GetWidth(), title.GetWidth());
+col_x = W - mx - title.GetWidth();
+top_y = Math.Int(H * 0.06);
+logo_sprite = Sprite(logo);
+logo_sprite.SetPosition(col_x, top_y, 10);
+title_sprite = Sprite(title);
+title_sprite.SetPosition(col_x, top_y + logo.GetHeight() + Math.Int(H * 0.025), 10);
+
+# --- build banner and hardware readout, top left (lines generated at build time, desktop.nix) ---
+spec_y = Math.Int(H * 0.08);
+# the generation number, filled in when the feed tells it (`plymouth update --status="GEN 104"`)
+gen_sprite = Sprite();
+fun on_status(st) {
+    st = String(st);
+    if (st.SubString(0, 4) == "GEN ")
+        gen_sprite.SetImage(txt(st.SubString(4, st.Length()), 0.831, 0.098, 0.0, size));
+}
+Plymouth.SetUpdateStatusFunction(on_status);
+@SPECS@
+
+status_y = spec_y + pitch * (@SPEC_N@ + 1);
+status = "Starting system...";
+if (Plymouth.GetMode() == "shutdown") status = "Powering off...";
+status_sprite = Sprite(txt(status, 1, 1, 1, size));
+status_sprite.SetPosition(mx, status_y, 10);
+
+put("INTRUSION COUNTERMEASURES ELECTRONICS", 0.7, 0.7, 0.7, mx, H - mx - pitch * 2);
+put("@CODE@", 1, 1, 1, mx, H - mx - pitch);
+
+# --- unit log -------------------------------------------------------------
+log_y = status_y + pitch * 2;
+log_max = Math.Int((H - mx - pitch * 3 - log_y) / pitch);
+if (log_max < 1) log_max = 1;
+for (i = 0; i < log_max; i++) {
+    log_text[i] = "";
+    log_sprite[i] = Sprite();
+}
+
+fun redraw_log() {
+    for (i = 0; i < log_max; i++) {
+        if (log_text[i] != "") {
+            # the newest line is white, older ones fade to gray
+            c = 0.5;
+            if (i == log_max - 1) c = 1;
+            log_sprite[i].SetImage(txt(log_text[i], c, c, c, size));
+            log_sprite[i].SetPosition(mx, log_y + i * pitch, 10);
+        }
+    }
+}
+
+# unit lines are cut short of the kanji column (8 px per character per k)
+log_cols = Math.Int((col_x - mx) / (8 * k)) - 2;
+
+fun on_message(msg) {
+    msg = String(msg);
+    if (msg.Length() > log_cols) msg = msg.SubString(0, log_cols);
+    for (i = 0; i < log_max - 1; i++)
+        log_text[i] = log_text[i + 1];
+    log_text[log_max - 1] = msg;
+    redraw_log();
+}
+Plymouth.SetMessageFunction(on_message);
+
+# --- disk passphrase --------------------------------------------------------
+# Accessing <disk uid> (white), then Enter passphrase: and a cursor, grey while nothing is typed and white
+# once something is; the length is never shown
+pw_access = Sprite();
+pw_label = Sprite();
+pw_cursor = Sprite();
+pw_active = 0;
+pw_count = 0;
+tick = 0;
+blank = txt(" ", 0, 0, 0, size);
+access_text = "Accessing @DISK@";
+cx = mx + txt("Enter passphrase: ", 1, 1, 1, size).GetWidth();
+
+fun on_password(prompt, bullets) {
+    pw_active = 1;
+    pw_count = bullets;
+    status_sprite.SetImage(blank);
+    pw_access.SetImage(txt(access_text, 1, 1, 1, size));
+    pw_access.SetPosition(mx, status_y, 20);
+    if (bullets > 0) {
+        pw_label.SetImage(txt("Enter passphrase:", 1, 1, 1, size));
+        pw_cursor.SetImage(txt("█", 1, 1, 1, size));
+    } else {
+        pw_label.SetImage(txt("Enter passphrase:", 0.7, 0.7, 0.7, size));
+    }
+    pw_label.SetPosition(mx, status_y + pitch, 20);
+    pw_cursor.SetPosition(cx, status_y + pitch, 20);
+}
+Plymouth.SetDisplayPasswordFunction(on_password);
+
+fun on_normal() {
+    pw_active = 0;
+    pw_access.SetImage(blank);
+    pw_label.SetImage(blank);
+    pw_cursor.SetImage(blank);
+    status_sprite.SetImage(txt(status, 1, 1, 1, size));
+}
+Plymouth.SetDisplayNormalFunction(on_normal);
+
+# the cursor blinks hard, half a second on and off, while nothing is typed
+fun on_refresh() {
+    tick++;
+    if (pw_active && pw_count == 0) {
+        if (Math.Int(tick / 25) % 2 == 0)
+            pw_cursor.SetImage(txt("█", 1, 1, 1, size));
+        else
+            pw_cursor.SetImage(blank);
+    }
+}
+Plymouth.SetRefreshFunction(on_refresh);

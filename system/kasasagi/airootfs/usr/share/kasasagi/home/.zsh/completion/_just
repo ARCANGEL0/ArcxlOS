@@ -1,0 +1,28 @@
+#compdef just
+# just's own (clap) completion offers every recipe with its full doc comment, every file in the directory and all its
+# flags at every position, and nothing for recipe arguments. This one: the recipe names, short, and, if you keep a
+# ~/.just-private.zsh (yours; it lives outside the dotfiles), the labels and argument values for your own recipes:
+#
+#   typeset -gA JUST_LABELS=( recipe "short label" )          shown beside a recipe's name
+#   _just_args() { case "${words[2]}:$((CURRENT - 2))" in     ${words[2]} is the recipe, then its argument number
+#       recipe:1) _values 'name' one two ;;
+#   esac }
+
+local -a recipes
+local line
+
+[[ -r ~/.just-private.zsh ]] && source ~/.just-private.zsh
+
+if (( CURRENT == 2 )); then
+    # `just --summary` lists the recipes of whichever justfile applies here
+    local summary
+    summary=$(just --summary 2>/dev/null) || return 1
+    for line in ${=summary}; do
+        [[ $line == default ]] && continue
+        recipes+=("${line}${JUST_LABELS[$line]:+:${JUST_LABELS[$line]}}")
+    done
+    _describe -t recipes 'recipe' recipes
+    return
+fi
+
+(( $+functions[_just_args] )) && _just_args

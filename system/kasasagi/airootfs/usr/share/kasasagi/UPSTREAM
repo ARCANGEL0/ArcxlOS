@@ -1,0 +1,5 @@
+source=https://github.com/wgibs0n/kasasagi-os
+branch=release
+commit=cf441ff0bf5acf19dafdb6576aedbd353c60ba78
+version=1.0.2
+archive_sha256=feb6a909b993c2107599df6cc8516766893b9f50fce657f25d6b734d40b30d72

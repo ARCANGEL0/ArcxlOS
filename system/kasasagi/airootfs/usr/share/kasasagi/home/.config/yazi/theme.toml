@@ -1,0 +1,120 @@
+# Replika / cyber-tui: charcoal base, red accent, cyan for secondary info, hard edges.
+# Palette: bg #161616  surface #101010  border #4a4a4a  muted #7e7f7c  fg #ffffff
+#          red #D41900 (bright #ff2a0d)  cyan #02b9ec
+
+[mgr]
+cwd = { fg = "#02b9ec", bold = true }
+
+hovered         = { fg = "#ffffff", bg = "#D41900", bold = true }
+preview_hovered = { fg = "#ffffff", bg = "#4a4a4a" }
+
+find_keyword  = { fg = "#ff2a0d", bold = true, underline = true }
+find_position = { fg = "#02b9ec", bold = true }
+
+symlink_target = { fg = "#02b9ec", italic = true }
+
+marker_copied   = { fg = "#02b9ec", bg = "#02b9ec" }
+marker_cut      = { fg = "#ff2a0d", bg = "#ff2a0d" }
+marker_marked   = { fg = "#ffffff", bg = "#ffffff" }
+marker_selected = { fg = "#D41900", bg = "#D41900" }
+
+count_copied   = { fg = "#000000", bg = "#02b9ec", bold = true }
+count_cut      = { fg = "#000000", bg = "#ff2a0d", bold = true }
+count_selected = { fg = "#ffffff", bg = "#D41900", bold = true }
+
+border_symbol = "│"
+border_style  = { fg = "#4a4a4a" }
+
+[tabs]
+active   = { fg = "#ffffff", bg = "#D41900", bold = true }
+inactive = { fg = "#7e7f7c", bg = "#242424" }
+sep_inner = { open = "", close = "" }
+sep_outer = { open = "", close = "" }
+
+[mode]
+normal_main = { fg = "#ffffff", bg = "#D41900", bold = true }
+normal_alt  = { fg = "#D41900", bg = "#242424" }
+
+select_main = { fg = "#000000", bg = "#ffffff", bold = true }
+select_alt  = { fg = "#ffffff", bg = "#242424" }
+
+unset_main = { fg = "#000000", bg = "#02b9ec", bold = true }
+unset_alt  = { fg = "#02b9ec", bg = "#242424" }
+
+[status]
+overall   = { fg = "#ffffff", bg = "#161616" }
+sep_left  = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+
+perm_sep   = { fg = "#4a4a4a" }
+perm_type  = { fg = "#02b9ec" }
+perm_read  = { fg = "#ffffff" }
+perm_write = { fg = "#ff2a0d" }
+perm_exec  = { fg = "#D41900" }
+
+progress_label  = { fg = "#ffffff", bold = true }
+progress_normal = { fg = "#D41900", bg = "#242424" }
+progress_error  = { fg = "#ffffff", bg = "#8a0f00" }
+
+[pick]
+border   = { fg = "#D41900" }
+active   = { fg = "#ffffff", bg = "#D41900", bold = true }
+inactive = { fg = "#7e7f7c" }
+
+[input]
+border   = { fg = "#D41900" }
+title    = { fg = "#ffffff", bold = true }
+value    = { fg = "#ffffff" }
+selected = { bg = "#4a4a4a" }
+
+[confirm]
+border  = { fg = "#D41900" }
+title   = { fg = "#ffffff", bold = true }
+content = { fg = "#ffffff" }
+list    = { fg = "#ffffff" }
+btn_yes = { fg = "#ffffff", bg = "#D41900", bold = true }
+btn_no  = { fg = "#7e7f7c" }
+btn_labels = [ "  [Y]ES  ", "  [N]O  " ]
+
+[cmp]
+border   = { fg = "#4a4a4a" }
+active   = { fg = "#ffffff", bg = "#D41900", bold = true }
+inactive = { fg = "#7e7f7c" }
+
+[tasks]
+border  = { fg = "#D41900" }
+title   = { fg = "#ffffff", bold = true }
+hovered = { fg = "#ffffff", bg = "#D41900", bold = true }
+
+[which]
+cols            = 3
+mask            = { bg = "#101010" }
+cand            = { fg = "#02b9ec", bold = true }
+rest            = { fg = "#7e7f7c" }
+desc            = { fg = "#ffffff" }
+separator       = "  ▸  "
+separator_style = { fg = "#4a4a4a" }
+
+[help]
+on      = { fg = "#ff2a0d", bold = true }
+run     = { fg = "#02b9ec" }
+desc    = { fg = "#ffffff" }
+hovered = { fg = "#ffffff", bg = "#D41900", bold = true }
+footer  = { fg = "#7e7f7c", bg = "#101010" }
+
+[notify]
+title_info  = { fg = "#02b9ec", bold = true }
+title_warn  = { fg = "#ffffff", bold = true }
+title_error = { fg = "#ff2a0d", bold = true }
+
+[filetype]
+rules = [
+    # media / images / archives pick up the cyan and white accents
+    { mime = "image/*", fg = "#02b9ec" },
+    { mime = "{audio,video}/*", fg = "#ffffff" },
+    { mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#ff2a0d" },
+    { url = "*", is = "orphan", bg = "#8a0f00" },
+    { url = "*", is = "exec", fg = "#ff2a0d" },
+    { url = "*/", fg = "#7e7f7c", bold = true },
+    { url = "*", fg = "#d8d8d0" },
+]

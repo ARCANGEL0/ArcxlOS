@@ -1,0 +1,57 @@
+version: ""
+feeds:
+    - url: https://werd.io/rss/
+      name: Ben Werdmuller
+    - url: https://blog.jim-nielsen.com/feed.xml
+      name: Jim Nielsen’s Blog
+    - url: https://levlaz.org/index.xml
+      name: Lev Lazinskiy
+    - url: https://ramones.dev/rss.xml
+      name: Ramon van Sprundel
+    - url: https://blog.comma.ai/feed
+      name: comma.ai blog
+    - url: https://www.docker.com/feed/
+      name: Docker
+    - url: https://theagileadmin.com/feed/
+      name: the agile admin
+    - url: http://feeds.feedburner.com/ServeTheHome
+      name: ServeTheHome
+    - url: https://hackaday.com/feed/
+      name: Hackaday
+    - url: https://feeds.feedburner.com/TheHackersNews?format=xml
+      name: The Hacker News
+    - url: https://blog.torproject.org/feed.xml
+      name: Tor Project blog
+    - url: https://www.404media.co/rss/
+      name: 404 Media
+    - url: https://www.bleepingcomputer.com/feed/
+      name: BleepingComputer
+    - url: https://www.cnx-software.com/feed/
+      name: CNX Software – Embedded Systems News
+    - url: https://www.wheresyoured.at/rss/
+      name: Ed Zitron's Where's Your Ed At
+    - url: https://fedoramagazine.org/feed/
+      name: Fedora Magazine
+    - url: https://news.ycombinator.com/rss
+      name: Hacker News
+    - url: https://lobste.rs/rss
+      name: Lobsters
+    - url: https://news.mit.edu/topic/mitwearables-rss.xml
+      name: MIT News - Wearables
+    - url: https://rss.slashdot.org/Slashdot/slashdotMain
+      name: Slashdot
+    - url: https://selfh.st/rss/
+      name: selfh.st
+database: nom.db
+ordering: asc
+filtering:
+    defaultIncludeFeedName: false
+theme:
+    glamour: dark
+    titleColor: "62"
+    titleColorFg: "231"
+    filterColor: "62"
+    selectedItemColor: "170"
+    readIcon: ✓
+http:
+    mintls: TLS 1.2

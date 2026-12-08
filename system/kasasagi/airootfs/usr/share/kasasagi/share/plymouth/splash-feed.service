@@ -1,0 +1,13 @@
+# Shows systemd's unit status lines on the Replika boot splash, at boot and shutdown (installed by
+# ./kasasagi install --entrench; NixOS has the same as boot-splash-feed in desktop.nix).
+[Unit]
+Description=Show unit status on the boot splash
+DefaultDependencies=no
+After=plymouth-start.service systemd-journald.socket
+Before=plymouth-quit.service
+
+[Service]
+ExecStart=/bin/sh -c 'journalctl -f -n 0 -o cat _PID=1 | stdbuf -oL tr "[:lower:]" "[:upper:]" | stdbuf -oL cut -c1-72 | while IFS= read -r l; do plymouth --ping && plymouth display-message --text="$l"; done'
+
+[Install]
+WantedBy=sysinit.target

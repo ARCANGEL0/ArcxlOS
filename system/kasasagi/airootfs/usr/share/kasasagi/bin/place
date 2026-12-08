@@ -1,0 +1,46 @@
+#!/bin/sh
+# The weather's place for the desktop (quickshell/Weather.qml), so it never has to be guessed from your IP.
+#   place                      where it is now, and where it came from
+#   place LAT, LON [NAME]      type it in (e.g. place 25.67, -100.31 Monterrey); this wins over the phone's
+#   place --clear              forget the typed one (the phone's is used, if there is one)
+#   place --phone              fetch the KASASAGI launcher's place over adb now (instead of waiting for Syncthing to
+#                              sync it), into <music folder>/signal/.place
+# Only the place, rounded to ~11 km, is ever sent (to Open-Meteo, for the weather).
+state="${XDG_STATE_HOME:-$HOME/.local/state}/quickshell"
+typed="$state/place"
+f="${XDG_CONFIG_HOME:-$HOME/.config}/user-dirs.dirs"; [ -r "$f" ] && . "$f"
+synced="${XDG_MUSIC_DIR:-$HOME/Music}/signal/.place"
+
+case "$1" in
+"")
+    if [ -s "$typed" ]; then echo "typed: $(cat "$typed")"
+    elif [ -s "$synced" ]; then echo "from the phone: $(cat "$synced")"
+    else echo "no place set (no weather): place LAT, LON [NAME], or set WEATHER PLACE on the phone"
+    fi
+    ;;
+--clear)
+    rm -f "$typed"
+    echo "typed place forgotten${synced:+; the phone's is used if there is one}"
+    ;;
+--phone)
+    # the launcher writes it next to the SIGNAL folder's index, wherever that folder is on the phone
+    p=$(adb shell 'for f in /sdcard/*/SIGNAL/.place /sdcard/*/signal/.place /sdcard/SIGNAL/.place; do [ -s "$f" ] && { cat "$f"; break; }; done' 2>/dev/null | tr -d '\r')
+    if [ -z "$p" ]; then
+        echo "place: no place on the phone (is it plugged in, and WEATHER PLACE set in the launcher?)" >&2
+        exit 1
+    fi
+    mkdir -p "$(dirname "$synced")"
+    printf '%s\n' "$p" > "$synced"
+    echo "from the phone: $p"
+    ;;
+*)
+    v="$*"
+    if ! printf '%s' "$v" | grep -qE '^-?[0-9]+(\.[0-9]+)?[ ,]+-?[0-9]+(\.[0-9]+)?'; then
+        echo "place: give it as LAT, LON [NAME], e.g. place 25.67, -100.31 Monterrey" >&2
+        exit 1
+    fi
+    mkdir -p "$state"
+    printf '%s\n' "$v" > "$typed"
+    echo "typed: $v"
+    ;;
+esac

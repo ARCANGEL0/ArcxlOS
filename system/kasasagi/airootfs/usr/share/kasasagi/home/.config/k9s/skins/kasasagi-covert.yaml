@@ -1,0 +1,108 @@
+# kasasagi-covert (k9s skin): covert: blue-black, soft white, grey headers, gold only on titles, the white block for selection; mint ok, red for anything else.
+# Picked by the k9s() wrapper in ~/.zshrc from the KASASAGI mode in force (K9S_SKIN), read once at start.
+
+bg: &bg "#0b0e12"
+fg: &fg "#e6e8ea"
+dim: &dim "#8a9298"
+line: &line "#2f363c"
+frame: &frame "#e8b63a"
+header: &header "#8a9298"
+sel: &sel "#e9eaea"
+selfg: &selfg "#0a0d10"
+live: &live "#4fd1a5"
+warn: &warn "#d8432f"
+bad: &bad "#d8432f"
+
+k9s:
+  body:
+    fgColor: *fg
+    bgColor: *bg
+    logoColor: *frame
+  prompt:
+    fgColor: *fg
+    bgColor: *bg
+    suggestColor: *dim
+  info:
+    fgColor: *live
+    sectionColor: *frame
+  help:
+    fgColor: *fg
+    bgColor: *bg
+    sectionColor: *frame
+    keyColor: *live
+    numKeyColor: *warn
+  dialog:
+    fgColor: *fg
+    bgColor: *bg
+    buttonFgColor: *fg
+    buttonBgColor: *line
+    buttonFocusFgColor: *selfg
+    buttonFocusBgColor: *sel
+    labelFgColor: *frame
+    fieldFgColor: *fg
+  frame:
+    border:
+      fgColor: *line
+      focusColor: *frame
+    menu:
+      fgColor: *fg
+      keyColor: *frame
+      numKeyColor: *live
+    crumbs:
+      fgColor: *selfg
+      bgColor: *dim
+      activeColor: *sel
+    status:
+      newColor: *live
+      modifyColor: *warn
+      addColor: *live
+      pendingColor: *warn
+      errorColor: *bad
+      highlightColor: *frame
+      killColor: *dim
+      completedColor: *dim
+    title:
+      fgColor: *fg
+      bgColor: *bg
+      highlightColor: *frame
+      counterColor: *live
+      filterColor: *warn
+  views:
+    table:
+      fgColor: *fg
+      bgColor: *bg
+      cursorFgColor: *selfg
+      cursorBgColor: *sel
+      markColor: *warn
+      header:
+        fgColor: *header
+        bgColor: *bg
+        sorterColor: *live
+    xray:
+      fgColor: *fg
+      bgColor: *bg
+      cursorColor: *sel
+      cursorTextColor: *selfg
+      graphicColor: *frame
+    charts:
+      bgColor: *bg
+      chartBgColor: *bg
+      dialBgColor: *bg
+      defaultDialColors:
+        - *live
+        - *bad
+      defaultChartColors:
+        - *live
+        - *bad
+    yaml:
+      keyColor: *frame
+      colonColor: *dim
+      valueColor: *fg
+    logs:
+      fgColor: *fg
+      bgColor: *bg
+      indicator:
+        fgColor: *fg
+        bgColor: *bg
+        toggleOnColor: *live
+        toggleOffColor: *dim

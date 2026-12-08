@@ -1,0 +1,55 @@
+# What the rice installs, all of it. One line per package: Arch name, Fedora name, what it's for.
+# "-": not packaged there, skipped. "a|b": either counts as already here (Fedora's ffmpeg-free or RPM Fusion's
+# ffmpeg; tuned-ppd serves the same power profiles); a missing one installs as a. Fedora 44+ takes Hyprland and
+# Quickshell from COPR (sdegler/hyprland, errornointernet/quickshell). Not packaged on both, fetched into
+# ~/.local/share instead: MesloLGS Nerd Font, unscii, Departure Mono, the Bibata cursors. grimblast ships in bin/
+# (Arch has no package).
+
+# arch                     fedora                          for
+hyprland                   hyprland                        compositor
+quickshell                 quickshell                      the shell
+hyprlock                   hyprlock                        lock screen
+hypridle                   hypridle                        idle lock and screen off
+hyprpolkitagent            hyprpolkitagent                 password prompts
+xdg-desktop-portal-hyprland xdg-desktop-portal-hyprland     screen sharing
+kitty                      kitty                           terminal
+python                     python3                         radio, display layouts
+jq                         jq                              shell data
+curl                       curl                            weather
+libnotify                  libnotify                       notifications
+wireplumber                wireplumber                     volume
+libpulse                   pulseaudio-utils                audio devices
+pipewire                   pipewire-utils                  sounds
+networkmanager             NetworkManager                  network
+wl-clipboard               wl-clipboard                    clipboard
+cliphist                   cliphist                        clipboard history
+brightnessctl              brightnessctl                   brightness
+playerctl                  playerctl                       media keys
+grim                       grim                            screenshots
+slurp                      slurp                           screenshots
+xdg-user-dirs              xdg-user-dirs                   user folders
+kvantum                    kvantum                         Qt app theme
+plasma-integration         plasma-integration              Qt apps take the KDE colours
+adw-gtk-theme              adw-gtk3-theme                  GTK app theme
+papirus-icon-theme         papirus-icon-theme              fallback icons
+ttf-ibm-plex               ibm-plex-sans-fonts             fonts
+ttf-montserrat             julietaula-montserrat-fonts     fonts
+noto-fonts-cjk             google-noto-sans-cjk-fonts      fonts
+noto-fonts-emoji           google-noto-color-emoji-fonts   fonts
+cava                       cava                            SIGNAL meter
+mpv                        mpv                             SIGNAL radio
+ffmpeg                     ffmpeg-free|ffmpeg              SIGNAL radio tags
+hyprsunset                 hyprsunset                      night light
+hyprpicker                 hyprpicker                      colour picker
+wf-recorder                wf-recorder                     screen recording
+satty                      satty                           screenshot notes
+bluez-utils                bluez                           Bluetooth
+bluetui                    -                               Bluetooth TUI
+pavucontrol                pavucontrol                     audio mixer
+network-manager-applet     nm-connection-editor            network editor
+upower                     upower                          battery
+power-profiles-daemon|tuned-ppd power-profiles-daemon|tuned-ppd power profiles
+yazi                       -                               file browser (TUI)
+helix                      helix                           editor
+fastfetch                  fastfetch                       fetch card
+dolphin                    dolphin                         file manager

@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Install a website as an app: webapp add NAME URL | webapp list | webapp remove NAME
+
+Writes a launcher entry that opens the site in its own chromeless Helium window, with the site's
+favicon as the icon (needs imagemagick for .ico/.svg favicons). The entry shows up in the launcher
+and the window gets a per-site app_id (chrome-<host>__<path>-Default) that window rules can match.
+"""
+import os
+import re
+import shutil
+import subprocess
+import sys
+import urllib.parse
+import urllib.request
+from html.parser import HTMLParser
+
+BROWSER = os.environ.get("WEBAPP_BROWSER", "helium")
+APPS = os.path.expanduser("~/.local/share/applications")
+ICONS = os.path.expanduser("~/.local/share/icons/webapps")
+
+
+def slug(name):
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+class Icons(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.found = []
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "link" and "icon" in (a.get("rel") or "").lower() and a.get("href"):
+            size = re.match(r"(\d+)x", a.get("sizes") or "")
+            self.found.append((int(size.group(1)) if size else 0, a["href"]))
+
+
+def fetch(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=10) as r:
+        return r.read()
+
+
+def get_icon(url, dest):
+    """Downloads the site's favicon to dest.png and returns its path, or None."""
+    parsed = urllib.parse.urlparse(url)
+    candidates = []
+    try:
+        p = Icons()
+        p.feed(fetch(url).decode("utf-8", "replace"))
+        candidates = [urllib.parse.urljoin(url, h) for _, h in sorted(p.found, reverse=True)]
+    except Exception as e:
+        print("page fetch failed:", e, file=sys.stderr)
+    candidates.append(f"{parsed.scheme}://{parsed.netloc}/favicon.ico")
+    os.makedirs(ICONS, exist_ok=True)
+    out = dest + ".png"
+    for c in candidates:
+        try:
+            data = fetch(c)
+        except Exception:
+            continue
+        raw = dest + ".raw"
+        with open(raw, "wb") as f:
+            f.write(data)
+        if data[:8] == b"\x89PNG\r\n\x1a\n":
+            os.replace(raw, out)
+            return out
+        conv = shutil.which("magick") or shutil.which("convert")
+        if conv:
+            # ico files hold several sizes: [-1] takes the last (usually the largest), svg ignores the index
+            r = subprocess.run([conv, "-background", "none", raw + "[-1]" if c.endswith(".ico") else raw, "-resize", "128x128", out],
+                               capture_output=True)
+            os.remove(raw)
+            if r.returncode == 0 and os.path.exists(out):
+                return out
+        else:
+            os.remove(raw)
+    return None
+
+
+def app_id(url):
+    p = urllib.parse.urlparse(url)
+    return "chrome-" + p.netloc + "__" + p.path.lstrip("/").replace("/", "_") + "-Default"
+
+
+def add(name, url):
+    if "://" not in url:
+        url = "https://" + url
+    s = slug(name)
+    icon = get_icon(url, os.path.join(ICONS, s)) or "applications-internet"
+    os.makedirs(APPS, exist_ok=True)
+    path = os.path.join(APPS, f"webapp-{s}.desktop")
+    with open(path, "w") as f:
+        f.write(f"""[Desktop Entry]
+Type=Application
+Name={name}
+Exec={BROWSER} --app={url}
+Icon={icon}
+StartupWMClass={app_id(url)}
+Categories=Network;WebBrowser;
+X-Webapp=true
+""")
+    print(f"added {name}: {path}\nicon: {icon}")
+
+
+def main(argv):
+    if len(argv) >= 4 and argv[1] == "add":
+        add(argv[2], argv[3])
+    elif len(argv) == 2 and argv[1] == "list":
+        for f in sorted(os.listdir(APPS)) if os.path.isdir(APPS) else []:
+            if f.startswith("webapp-") and f.endswith(".desktop"):
+                print(f[7:-8])
+    elif len(argv) == 3 and argv[1] == "remove":
+        s = slug(argv[2])
+        for p in (os.path.join(APPS, f"webapp-{s}.desktop"), os.path.join(ICONS, s + ".png")):
+            if os.path.exists(p):
+                os.remove(p)
+                print("removed", p)
+    else:
+        print(__doc__.strip().splitlines()[0], file=sys.stderr)
+        return 2
+    return 0
+
+
+sys.exit(main(sys.argv))

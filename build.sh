@@ -12,7 +12,7 @@ STAGE=1
 
 for arg in "$@"; do
   case "${arg}" in
-    --home|--gaming|--fallen|--netinstall)
+    --home|--gaming|--fallen|--netinstall|--fallen-kasasagi|--gaming-kasasagi)
       EDITION="${arg#--}"
       ;;
     --all)

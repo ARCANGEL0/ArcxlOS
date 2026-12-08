@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-AX_EDITIONS=(home gaming fallen netinstall)
+AX_EDITIONS=(home gaming fallen netinstall fallen-kasasagi gaming-kasasagi)
 
 AX_LIB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 AX_ROOT="$(cd "${AX_LIB_DIR}/../.." && pwd)"
@@ -26,6 +26,8 @@ Editions:
   --gaming        Build the Gaming Edition ISO
   --fallen        Build the Fallen Edition ISO
   --netinstall    Build the NetInstall Edition ISO
+  --fallen-kasasagi  Build the Fallen Kasasagi Edition ISO
+  --gaming-kasasagi  Build the Gaming Kasasagi Edition ISO
   --all           Build every edition, one after another
 
 Options:
@@ -61,8 +63,8 @@ ax_min_free_gb() {
   case "$1" in
     netinstall) echo 12 ;;
     home)       echo 20 ;;
-    gaming)     echo 25 ;;
-    fallen)     echo 40 ;;
+    gaming|gaming-kasasagi) echo 25 ;;
+    fallen|fallen-kasasagi) echo 40 ;;
     *)          echo 20 ;;
   esac
 }
@@ -87,6 +89,17 @@ ax_stage() {
 
   ax_log "Staging shared overlay (system/common/airootfs)..."
   cp -a "${AX_ROOT}/system/common/airootfs/." "${airootfs}/"
+  if [[ "${edition}" == *-kasasagi ]]; then
+    while IFS= read -r path; do
+      [ -n "${path}" ] || continue
+      case "${path}" in
+        /*|*..*) ax_die "invalid Kasasagi removal path: ${path}" ;;
+      esac
+      rm -rf "${airootfs}/${path}"
+    done < "${AX_ROOT}/system/kasasagi/remove-paths"
+    cp -a "${AX_ROOT}/system/kasasagi/airootfs/." "${airootfs}/"
+    chmod +x "${airootfs}/usr/lib/archangelos/kasasagi-setup"
+  fi
   chmod +x "${airootfs}/usr/bin/archangelos-wallpaper" \
            "${airootfs}/usr/bin/archangelos-wallpaper-setup" \
            "${airootfs}/usr/bin/archangelos-lock" \
@@ -122,7 +135,7 @@ ax_stage() {
   ax_log "Staging wallpaper pool (assets/wallpapers)..."
   mkdir -p "${pool_dest}"
   rm -f "${pool_dest}"/* 2>/dev/null || true
-  if [ "${edition}" = "netinstall" ] || [ "${edition}" = "fallen" ]; then
+  if [ "${edition}" = "netinstall" ] || [ "${edition}" = "fallen" ] || [[ "${edition}" == *-kasasagi ]]; then
     find "${AX_ROOT}/assets/wallpapers" -maxdepth 1 -type f -name '*.png' \
       -exec cp -f {} "${pool_dest}/" \; 2>/dev/null || true
   else

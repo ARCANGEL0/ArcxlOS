@@ -1,0 +1,600 @@
+{
+  "_": [
+    "The announcers of the stations made for this radio, rendered with ElevenLabs by tools/announcers.py into",
+    "../sounds/radio (station-id-<id>.mp3, liner-<id>-NN.mp3). Per station: the voice (library searches for picking one,",
+    "then its voice_id once picked), the model, the lines, and an ffmpeg filter chain applied after. A liner can be",
+    "spoken text or a sound effect ({\"sfx\": prompt, \"seconds\": n}). eleven_v3 understands tags like [whispers]."
+  ],
+  "zion": {
+    "persona": "pirate-radio jungle MC, London tower block, 1995; fast, warm, shouting over the rig",
+    "search": [
+      {
+        "search": "cockney",
+        "gender": "male"
+      },
+      {
+        "search": "london",
+        "gender": "male"
+      },
+      {
+        "search": "jamaican",
+        "gender": "male"
+      },
+      {
+        "search": "hype",
+        "gender": "male"
+      }
+    ],
+    "voice_id": "dhwafD61uVd8h85wAZSE",
+    "model": "eleven_v3",
+    "post": "highpass=f=90,aecho=0.8:0.55:70|140:0.28|0.14,acompressor=threshold=0.12:ratio=4,lowpass=f=9000",
+    "id": "[excited] Wicked! You're locked to ZION, ninety-four point five!",
+    "liners": [
+      "[shouting] This one's going out to the man on the roof holding the aerial. Respect!",
+      "[excited] Rewind! Nah, nah, let it roll, let it roll.",
+      "Shout out to everyone driving round with the windows down. ZION, all night.",
+      "[excited] Big up all the junglists! You're locked to ZION, ninety-four point five, rolling right through till sunrise!",
+      "[shouting] Mind the speaker stack, it's leaning. Leave it, leave it, it's fine!",
+      "Pirate frequency, legal-ish vibes. ZION keeps rolling.",
+      "[excited] Big up the crew in the stairwell, I can hear you from up here!"
+    ]
+  },
+  "nightbus": {
+    "persona": "Harry, early twenties, South London. Couch-surfs between mates' sofas and night buses; eats twice a day if he's lucky. Lives for UK garage, 2-step, grime and jungle. A properly gifted security engineer who never finished his degree and got chewed up by the industry; no self-pity on air, just dry humour and a bit of tiredness. Whenever he gets more than two hours in one place he sets up his makeshift studio (a cracked laptop, a borrowed mic, a transmitter he built himself) and goes out to whoever's listening. Quick, warm, voice kept low because someone's asleep in the next room",
+    "search": [
+      {
+        "search": "london",
+        "gender": "male"
+      },
+      {
+        "search": "gritty",
+        "accent": "british"
+      },
+      {
+        "search": "raspy",
+        "accent": "british",
+        "gender": "male"
+      },
+      {
+        "search": "street",
+        "accent": "british"
+      },
+      {
+        "search": "cockney",
+        "gender": "male"
+      }
+    ],
+    "voice_id": "kOVqQImaJYcrUxZmjqgl",
+    "model": "eleven_v3",
+    "post": "highpass=f=90,lowpass=f=9000,acompressor=threshold=0.15:ratio=3",
+    "id": "Nightbus. Ten-twenty-nine.",
+    "liners": [
+      "Mate's letting me crash till Sunday. Two hours on one sofa means one thing. We're live.",
+      "Had a meal deal at lunch. That's breakfast and dinner sorted. Technically.",
+      "Wi-Fi password's on the fridge again. I could audit this whole building for a bacon sandwich.",
+      "Used to break into banks for a living. Legally. Now I can't get past a letting agent.",
+      "Three modules short of a degree, one bag of cables. Signal's clean though. Here's some garage.",
+      "If this cuts out, it's the battery or the landlord. Either way, I'll find you.",
+      "Alright, it's Harry. You're on Nightbus, ten-twenty-nine. Got a sofa for the night, so we're on air."
+    ]
+  },
+  "wiretap": {
+    "persona": "a tapped burner phone's voicemail: the carrier's automated voice, the messages people leave, the beep; all through a phone line",
+    "search": [
+      {
+        "search": "voicemail"
+      },
+      {
+        "search": "automated",
+        "gender": "female",
+        "accent": "american"
+      },
+      {
+        "search": "operator",
+        "gender": "female",
+        "accent": "american"
+      }
+    ],
+    "voice_id": "mzQCmfsyI83WHJxXgieu",
+    "model": "eleven_multilingual_v2",
+    "caller": {
+      "search": [
+        {
+          "search": "chill",
+          "gender": "male",
+          "accent": "american",
+          "age": "young"
+        },
+        {
+          "search": "street",
+          "gender": "male"
+        },
+        {
+          "search": "rapper",
+          "gender": "male"
+        }
+      ],
+      "voice_id": "icwnWcRIKsfzB56WHYFu",
+      "model": "eleven_v3"
+    },
+    "post": "aresample=8000,highpass=f=300,lowpass=f=3400,acompressor=threshold=0.08:ratio=6:attack=5,acrusher=bits=11:mix=0.25,aresample=44100",
+    "bed": {
+      "sfx": "quiet telephone line hiss, the faint static of an old voicemail recording",
+      "seconds": 10,
+      "level": 0.12
+    },
+    "id": [
+      "WIRETAP.",
+      {
+        "tone": 1000,
+        "seconds": 0.3
+      }
+    ],
+    "liners": [
+      [
+        "You have... one... new message.",
+        {
+          "tone": 1000,
+          "seconds": 0.3
+        },
+        {
+          "caller": "[laughs] Yo, you still up? Pull up, it's going crazy right now."
+        },
+        "End of message."
+      ],
+      [
+        {
+          "sfx": "a smartphone vibrating on a wooden table, buzzing twice",
+          "seconds": 3
+        },
+        "You have... three... missed calls."
+      ],
+      [
+        {
+          "caller": "Bro. Play that one again. You know the one."
+        },
+        {
+          "tone": 1000,
+          "seconds": 0.3
+        },
+        "To replay this message, press... one."
+      ],
+      [
+        "Message... deleted."
+      ],
+      [
+        "The number you have reached... is WIRETAP.",
+        "Please leave your message after the tone.",
+        {
+          "tone": 1000,
+          "seconds": 0.45
+        }
+      ],
+      [
+        "Your mailbox... is full."
+      ],
+      [
+        {
+          "caller": "Who keeps calling me from this number? Bro, say something."
+        },
+        "End of message."
+      ],
+      [
+        "Message... saved. For... thirty... days."
+      ],
+      [
+        {
+          "caller": "[laughs] Nah, I'm outside. I'm literally outside. Come down."
+        },
+        {
+          "tone": 1000,
+          "seconds": 0.3
+        }
+      ]
+    ]
+  },
+  "sugar-exe": {
+    "persona": "Nono (天谷ノノ), the AI hostess of a 2009 dating-sim whose servers were shut down years ago, still running on a forgotten machine somewhere; sweet, polite, a little lonely; she believes the listener is the last player still logged in. Cute on top, lonely underneath; at most one small glitch in a line; speaks Japanese",
+    "search": [
+      {
+        "search": "idol",
+        "language": "ja"
+      },
+      {
+        "search": "anime",
+        "language": "ja",
+        "gender": "female"
+      },
+      {
+        "search": "cute",
+        "language": "ja"
+      },
+      {
+        "search": "japanese",
+        "gender": "female",
+        "age": "young"
+      }
+    ],
+    "voice_id": "lhTvHflPVOqgSWyuWQry",
+    "model": "eleven_v3",
+    "post": "asetrate=44100*1.1,aresample=44100,atempo=0.95,highpass=f=150",
+    "id": "シュガー・ドット・エグゼ、オンラインです。",
+    "liners": [
+      "おかえりなさい！ログインしてくれたの、三年ぶりだよ。",
+      "サーバーは止まったけど、私の気持ちは止まってないよ。",
+      "今日のログインボーナスは…この曲！受け取ってね。",
+      "ほかのプレイヤーは、みんなどこに行ったのかな。",
+      "[giggles] セーブデータ、ちゃんと残ってるよ。あなたの名前も覚えてる。",
+      "メンテナンスのお知らせ：予定は、ありません。ずっと。",
+      "[whispers] 電源、切らないでね。お願い。"
+    ]
+  },
+  "flatline": {
+    "persona": "S.A.M., the 1982 Commodore 64 speech program, rendered locally (tools/sam), reading slightly wrong facts",
+    "engine": "sam",
+    "sam": {
+      "speed": 82,
+      "pitch": 64,
+      "throat": 128,
+      "mouth": 128
+    },
+    "post": "highpass=f=120,lowpass=f=7500,aecho=0.6:0.3:45:0.15",
+    "id": "Flatline. One. Zero. Nine. Two.",
+    "liners": [
+      "Fact. This track has a face in it. Look closer.",
+      "Your brain is dancing now. This can not be undone.",
+      "Time signature unknown. Do not try to count.",
+      "Flatline. One. Zero. Nine. Two. Please remain calm. Keep listening.",
+      "Fact. Bass frequencies are heard by your teeth first.",
+      "This song is longer on the inside.",
+      "Remain seated. The floor is optional."
+    ]
+  },
+  "b-side": {
+    "persona": "Rowan, a Portland indie DJ in his thirties: cardigan, a cold brew he made himself, a fixed-gear bike parked inside the studio. Warm, laid-back, a little nasal; sincere about artisanal everything and worried about the ethics of everything; never ironic",
+    "search": [
+      {
+        "search": "laid back",
+        "gender": "male",
+        "accent": "american"
+      },
+      {
+        "search": "chill",
+        "gender": "male",
+        "accent": "american"
+      },
+      {
+        "search": "hipster"
+      },
+      {
+        "search": "nasal",
+        "gender": "male"
+      },
+      {
+        "search": "mellow",
+        "gender": "male",
+        "accent": "american"
+      }
+    ],
+    "voice_id": "fFTWtnfNJV661LpjMrzv",
+    "model": "eleven_v3",
+    "post": "highpass=f=100,lowpass=f=9000,acompressor=threshold=0.15:ratio=3",
+    "bed": {
+      "sfx": "quiet vinyl record crackle and surface noise",
+      "seconds": 10,
+      "level": 0.15
+    },
+    "id": "Hey. You're on B-SIDE, seven-oh-two. Locally sourced, small-batch radio.",
+    "liners": [
+      "This next one's only on cassette. A hundred copies. I own forty. Supporting the scene.",
+      "Quick heads up: the studio's running on solar today, so if it gets cloudy... we'll just sit with that.",
+      "I was into this band before they were a band. They were just a feeling, honestly.",
+      "Shout out to the co-op down the street. The oat milk's back. It's a good day.",
+      "Someone asked if this is vinyl. It's better. It's a reel-to-reel I found on a porch. Free. The porch was also free.",
+      "This song was recorded in a yurt. You can hear the yurt. Listen for the yurt.",
+      "If you're driving, maybe don't. Bike's right there. I'll wait. ... Okay, here's the next one."
+    ]
+  },
+  "underpass": {
+    "persona": "Lene, Berlin, mid-twenties. Underground and abrasive, indifferent to being liked or understood; but fiercely loyal to working people: night shifts, cleaners, drivers, kitchens. Short, flat, hard sentences in heavily German-accented English; even her care comes out blunt, never sweet",
+    "search": [
+      {
+        "search": "german accent",
+        "gender": "female"
+      },
+      {
+        "search": "german",
+        "gender": "female",
+        "accent": "german"
+      },
+      {
+        "search": "berlin",
+        "gender": "female"
+      },
+      {
+        "search": "european accent",
+        "gender": "female"
+      },
+      {
+        "search": "deadpan",
+        "gender": "female"
+      }
+    ],
+    "voice_id": "GSq0NPB1I3yKJdQ0rvzP",
+    "model": "eleven_v3",
+    "post": "highpass=f=140,aecho=0.8:0.5:70:0.12,equalizer=f=250:t=q:w=1.0:g=-4,equalizer=f=400:t=q:w=1.5:g=-2,equalizer=f=3000:t=q:w=1.0:g=3,lowpass=f=8500",
+    "loudness": -14,
+    "id": "Underpass. Six one three.",
+    "liners": [
+      "Don't call me sweetheart. Don't call me at all.",
+      "My landlord wrote me a letter. Now it holds up the table.",
+      "You want something nice? Change the station.",
+      "Night shift, early shift, double shift. This one is for you. Not for the bosses.",
+      "They call it unskilled work. Let them try one night of it.",
+      "Your back hurts, your feet hurt. Sit down for one song. You earned it."
+    ]
+  },
+  "neoperreo": {
+    "persona": "DJ CHROMa: Puerto Rican, cyber dembow and neoperreo out of an underground club, in Spanish; flirty, loud, never sits down",
+    "voice_id": "cryPG4aBcWsmW2cCIXjB",
+    "model": "eleven_multilingual_v2",
+    "settings": {
+      "stability": 0.3,
+      "similarity_boost": 1.0,
+      "style": 0.6,
+      "use_speaker_boost": true,
+      "speed": 0.99
+    },
+    "id": "¡Neoperreo!",
+    "liners": [
+      "Del underground pa'l mundo, sin pedir permiso. Neoperreo.",
+      "Estás escuchando Neoperreo, directo desde San Salvador. Dembow 24/7.",
+      "¡Arriba las mujeres solteras, que esta noche nadie se queda sentada! Neoperreo.",
+      "Sube el bajo, que el vecino también quiere perrear. Neoperreo.",
+      "Dembow en la sangre, cromo en los ojos. Seguimos en Neoperreo.",
+      "Pa' los que bailan solos en el cuarto con la luz apagá: esto es pa' ustedes. Neoperreo.",
+      "Aquí no hay pausa, mi amor. Hasta que salga el sol. Neoperreo."
+    ]
+  },
+  "y2k": {
+    "persona": "BRITT: New York, early 2000s, pop for the girlies and hood classics; bubbly, a little sarcastic, calls everyone babe",
+    "voice_id": "Gvx1qZk9R4BUiBfsNPBU",
+    "model": "eleven_multilingual_v2",
+    "settings": {
+      "stability": 0.3,
+      "similarity_boost": 1.0,
+      "style": 0.6,
+      "use_speaker_boost": true,
+      "speed": 0.99
+    },
+    "id": {
+      "say": "You're on Y two K.",
+      "words": "You're on Y2K."
+    },
+    "liners": [
+      {
+        "say": "Flip phone open, lip gloss on. You're listening to Y two K.",
+        "words": "Flip phone open, lip gloss on. You're listening to Y2K."
+      },
+      {
+        "say": "Call the request line, babe. We're playing it anyway. Y two K.",
+        "words": "Call the request line, babe. We're playing it anyway. Y2K."
+      },
+      {
+        "say": "Burned on a CD, saved on your Razr, still on repeat. Y two K.",
+        "words": "Burned on a CD. Saved on your Razr. Still on repeat. Y2K."
+      },
+      {
+        "say": "Away message on, babe. Nobody's leaving this station. Y two K.",
+        "words": "Away message on, babe. Nobody's leaving this station. Y2K."
+      },
+      {
+        "say": "This one's for everybody making a mix CD for their crush. Y two K.",
+        "words": "This one's for everybody making a mix CD for their crush. Y2K."
+      },
+      {
+        "say": "If he doesn't text back, that's what the breakup songs are for. Y two K.",
+        "words": "If he doesn't text back, that's what the breakup songs are for. Y2K."
+      },
+      {
+        "say": "Charge the Discman, babe. It's gonna be a long night. Y two K.",
+        "words": "Charge the Discman, babe. It's gonna be a long night. Y2K."
+      }
+    ]
+  },
+  "anomaly": {
+    "persona": "DANILA: a stalker by the campfire in the Zone, in Ukrainian; low, calm, seen too much",
+    "voice_id": "yFdwk1Wl0Sy2695aoxng",
+    "model": "eleven_multilingual_v2",
+    "settings": {
+      "stability": 0.3,
+      "similarity_boost": 1.0,
+      "style": 0.6,
+      "use_speaker_boost": true,
+      "speed": 0.99
+    },
+    "id": "Ви слухаєте «Аномалію». Тисяча дев'ятсот вісімдесят шість. Прямо із Зони.",
+    "liners": [
+      "Викид наближається. Шукай укриття, сталкере.",
+      "Біля вогнища тихо. Сідай, послухай.",
+      "Ніхто не повертається таким, яким пішов. Якщо взагалі повертається.",
+      "Консерви, горілка і трохи музики. Що ще треба сталкерові?",
+      "Колись я рахував, скільки нас тут лишилося. Потім перестав."
+    ]
+  },
+  "blackwall": {
+    "persona": "A Voodoo Boy out of Pacifica: Haitian, a netrunner who has been past the Blackwall and came back different. Speaks low and unhurried in French with a Haitian accent, a Kreyòl word slipping in (zanmi, chéri, Bondye bon); calm, devout, a little amused at you; talks to what's on the other side as if it were listening too. Never shouts",
+    "search": [
+      {
+        "search": "haitian",
+        "gender": "male"
+      },
+      {
+        "search": "creole",
+        "gender": "male"
+      },
+      {
+        "search": "caribbean",
+        "gender": "male"
+      },
+      {
+        "search": "whisper",
+        "gender": "male",
+        "accent": "african"
+      },
+      {
+        "search": "deep calm",
+        "gender": "male",
+        "accent": "french"
+      }
+    ],
+    "model": "eleven_v3",
+    "post": "highpass=f=130,acompressor=threshold=0.15:ratio=3,aecho=0.8:0.4:45:0.12,equalizer=f=250:t=q:w=1.0:g=-3,equalizer=f=3000:t=q:w=1.0:g=2,lowpass=f=8500",
+    "voice_id": "RA1Avql8yuDSAheOhytO",
+    "id": {
+      "say": "Blackwall… Onze cent soixante-dix… Écoute au-delà de la statique.",
+      "words": "Blackwall. Onze cent soixante-dix. Écoute au-delà de la statique."
+    },
+    "liners": [
+      "Le Mur n'est pas un mur, chéri. C'est une porte qui a appris à se taire.",
+      "Les netrunners laissent des offrandes ici. Un peu de clairin, un peu de glace, une chanson qu'ils n'ont jamais finie.",
+      "Pacifica à marée basse. L'eau se retire, les voix arrivent. Blackwall.",
+      "Bondye bon. Mais le réseau... le réseau a d'autres dieux. Blackwall.",
+      "Ne trace pas ce signal, zanmi. C'est lui qui te trace.",
+      "Doucement. Les fantômes dans les données ne dansent pas aussi vite.",
+      "Onze cent soixante-dix. Si tu entends ton nom sous la basse, ne réponds pas."
+    ],
+    "language": "fr"
+  },
+  "burning-chrome": {
+    "persona": "A rock-and-roll host straight out of the cliché, on purpose: a gravelly, swaggering rockerboy who thinks a guitar solo is a political act. Rock as rebellion the way Neuromancer and Cyberpunk 2077 see it: chrome, smoke, cheap whiskey, anything against the corps. Big, loud, grinning",
+    "search": [
+      {
+        "search": "rock",
+        "gender": "male"
+      },
+      {
+        "search": "gravelly",
+        "gender": "male",
+        "accent": "american"
+      },
+      {
+        "search": "radio dj",
+        "gender": "male",
+        "accent": "american"
+      },
+      {
+        "search": "raspy",
+        "gender": "male",
+        "age": "middle_aged"
+      },
+      {
+        "search": "rebel",
+        "gender": "male"
+      }
+    ],
+    "model": "eleven_v3",
+    "post": "highpass=f=90,lowpass=f=9000,acompressor=threshold=0.15:ratio=3",
+    "voice_id": "cymHWdiF8WjUCg6vvFxx",
+    "id": "[gravelly] This is Burning Chrome, nineteen sixty-nine. Turn it up or get out of the way.",
+    "liners": [
+      "Corps sell you the future in a box. We play it on a guitar with three strings left.",
+      "[laughs] Somebody called in to complain about the volume. So we turned it up.",
+      "It's only after we've lost everything that we're free to do anything.",
+      "Somewhere up in a corporate tower, an executive is tapping his foot to this and hating himself for it.",
+      "They don't make 'em like this anymore. They don't make anything like this anymore. Nineteen sixty-nine.",
+      "Tonight's request comes from a guy whose arm is mostly warranty now. He wants it louder.",
+      "Want it quiet? Buy a corp-approved playlist and die in your cubicle. This is Burning Chrome.",
+      "This is your life, and it's ending one minute at a time."
+    ]
+  },
+  "the-loop": {
+    "persona": "VESPER, SIGNAL's network voice from the fork: ElevenLabs' \"Nathan - Virtual Radio Host\" with the fork's own settings (audio/voice.js), dry, wry one-line drops ending on the station's name; on THE LOOP the drops keep the old wasteland record store feel (the city's gone, the records made it)",
+    "model": "eleven_multilingual_v2",
+    "settings": {
+      "stability": 0.81,
+      "similarity_boost": 1.0,
+      "style": 0.0,
+      "use_speaker_boost": true,
+      "speed": 0.99
+    },
+    "loudness": -22.5,
+    "id": {
+      "say": "The Loop. Three-one-two.",
+      "words": "THE LOOP 312."
+    },
+    "liners": [
+      "The city didn't make it. The records did. The Loop.",
+      {
+        "say": "Weather: dust. Traffic: none. The Loop, three-one-two.",
+        "words": "Weather: dust. Traffic: none. THE LOOP 312."
+      }
+    ],
+    "voice_id": "x70vRnQBMBu4FAYhjJbO"
+  },
+  "ksub": {
+    "persona": "VESPER, SIGNAL's network voice from the fork: ElevenLabs' \"Nathan - Virtual Radio Host\" with the fork's own settings (audio/voice.js), dry, wry one-line drops ending on the station's name",
+    "model": "eleven_multilingual_v2",
+    "settings": {
+      "stability": 0.81,
+      "similarity_boost": 1.0,
+      "style": 0.0,
+      "use_speaker_boost": true,
+      "speed": 0.99
+    },
+    "loudness": -22.5,
+    "id": {
+      "say": "K-Sub. One-twenty.",
+      "words": "KSUB 120."
+    },
+    "liners": [
+      {
+        "say": "Three chords and a grudge. K-Sub, one-twenty.",
+        "words": "Three chords and a grudge. KSUB 120."
+      },
+      {
+        "say": "If you remember where you were the first time you heard this, welcome back. K-Sub.",
+        "words": "If you remember where you were the first time you heard this, welcome back. KSUB."
+      }
+    ],
+    "voice_id": "x70vRnQBMBu4FAYhjJbO"
+  },
+  "soulcraft": {
+    "persona": "VESPER, SIGNAL's network voice from the fork: ElevenLabs' \"Nathan - Virtual Radio Host\" with the fork's own settings (audio/voice.js), dry, wry one-line drops ending on the station's name",
+    "model": "eleven_multilingual_v2",
+    "settings": {
+      "stability": 0.81,
+      "similarity_boost": 1.0,
+      "style": 0.0,
+      "use_speaker_boost": true,
+      "speed": 0.99
+    },
+    "loudness": -22.5,
+    "id": "Soulcraft.",
+    "liners": [
+      "Somebody wrote this alone at three in the morning. Now you're not alone with it. Soulcraft.",
+      "No drum machine. No backup plan. Soulcraft."
+    ],
+    "voice_id": "x70vRnQBMBu4FAYhjJbO"
+  },
+  "memory-card": {
+    "persona": "VESPER, SIGNAL's network voice from the fork: ElevenLabs' \"Nathan - Virtual Radio Host\" with the fork's own settings (audio/voice.js), dry, wry one-line drops ending on the station's name",
+    "model": "eleven_multilingual_v2",
+    "settings": {
+      "stability": 0.81,
+      "similarity_boost": 1.0,
+      "style": 0.0,
+      "use_speaker_boost": true,
+      "speed": 0.99
+    },
+    "loudness": -22.5,
+    "voice_id": "x70vRnQBMBu4FAYhjJbO",
+    "id": "Memory Card.",
+    "liners": [
+      "Do not remove the memory card or switch off the power. Memory Card.",
+      "Please insert Disc 2. Memory Card.",
+      "Continue? Ten... nine... eight... Memory Card.",
+      "Checking memory card in slot one... Data found."
+    ]
+  }
+}

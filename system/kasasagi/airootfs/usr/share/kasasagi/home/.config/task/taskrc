@@ -1,0 +1,54 @@
+# Taskwarrior 3 (task, taskwarrior-tui). Linked to ~/.config/task/taskrc by link.sh; the tasks themselves live in
+# ~/.local/share/task (a SQLite file, kept out of the repo). Reference: `man taskrc`, `task show`.
+
+data.location=~/.local/share/task
+# no "what's new" nag on upgrades
+news.version=3.5.0
+
+# --- colours ----------------------------------------------------------------------------------------------------------
+# Named ANSI colours only, so the theme follows kitty's palette in every shell mode (Replika, bartmoss, covert), with
+# the shell's roles: red critical, yellow warning, cyan information; bright black for what's done or out of the way.
+color=on
+color.header=bold
+color.footnote=bright black
+color.label=bold
+color.label.sort=bold
+color.alternate=
+color.error=red
+color.warning=yellow
+
+color.overdue=bold red
+color.due.today=yellow
+color.due=cyan
+color.scheduled=
+color.active=bold inverse
+color.blocked=bright black
+color.blocking=bold
+color.recurring=
+color.completed=bright black
+color.deleted=bright black
+
+color.project.none=
+color.tag.none=
+color.tagged=
+color.uda.priority.H=bold
+color.uda.priority.M=
+color.uda.priority.L=bright black
+
+color.calendar.today=bold inverse
+color.calendar.due=cyan
+color.calendar.overdue=red
+color.calendar.weekend=bright black
+color.calendar.holiday=yellow
+color.calendar.weeknumber=bright black
+
+color.burndown.done=cyan
+color.burndown.pending=red
+color.burndown.started=yellow
+
+# --- taskwarrior-tui --------------------------------------------------------------------------------------------------
+uda.taskwarrior-tui.selection.reverse=yes
+uda.taskwarrior-tui.selection.bold=yes
+uda.taskwarrior-tui.task-report.show-info=true
+uda.taskwarrior-tui.style.context.active=bold
+uda.taskwarrior-tui.style.calendar.title=bold

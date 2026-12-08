@@ -1,0 +1,15 @@
+[general]
+fullscreen = false
+early-exit = true
+corner-roundness = 0
+initial-tool = "arrow"
+copy-command = "wl-copy"
+save-after-copy = true
+default-hide-toolbars = false
+primary-highlighter = "block"
+
+[font]
+family = "monoMMM_5"
+
+[color-palette]
+palette = ["#d41900", "#ffffff", "#02b9ec", "#7e7f7c", "#000000"]

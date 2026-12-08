@@ -1,0 +1,11 @@
+[Plymouth Theme]
+Name=Replika
+Description=Boot screen with the live systemd unit log, in the shell's palette
+ModuleName=script
+# the boot image takes these fonts for the early splash (otherwise the system default)
+Font=unscii
+MonospaceFont=unscii
+
+[script]
+ImageDir=@out@/share/plymouth/themes/replika
+ScriptFile=@out@/share/plymouth/themes/replika/replika.script

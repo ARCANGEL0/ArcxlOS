@@ -1,0 +1,10 @@
+# SIGNAL, the radio behind the bar (quickshell/radiod.py). The installer links it into ~/.config/systemd/user;
+# session.lua starts it with the Hyprland session, so it never runs under another desktop.
+[Unit]
+Description=SIGNAL radio
+After=pipewire.service wireplumber.service
+
+[Service]
+ExecStart=/usr/bin/env python3 %h/.config/quickshell/radiod.py
+Restart=on-failure
+RestartSec=2

@@ -1,0 +1,9 @@
+[SddmGreeterTheme]
+Name=Replika
+Description=Minimal login screen matching the Quickshell lock screen
+Author=KASASAGI
+Version=1.0
+Type=sddm-theme
+MainScript=Main.qml
+ConfigFile=theme.conf
+QtVersion=6

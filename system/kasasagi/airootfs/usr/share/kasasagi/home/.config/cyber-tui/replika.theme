@@ -1,0 +1,8 @@
+/* Cyberspace Custom Theme */
+base theme: c64
+foreground: #ffffff
+background: #161616
+dimmed: #7e7f7c
+border: #4a4a4a
+code bg: #101010
+code: #D41900

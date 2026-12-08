@@ -56,6 +56,18 @@ sync_tree() {
     [ -d "$REPO_DIR/system/common/airootfs" ] || { echo "missing system/common/airootfs in $REPO_DIR" >&2; return 1; }
     opts="-a --backup --suffix=.axbak --exclude=/etc/hostname --exclude=/etc/hosts --exclude=/etc/resolv.conf --exclude=/etc/archangelos/version"
     rsync $opts "$REPO_DIR/system/common/airootfs/" / || return 1
+    case "$ed" in
+        *-kasasagi)
+            while IFS= read -r path; do
+                [ -n "$path" ] || continue
+                case "$path" in
+                    /*|*..*) echo "invalid Kasasagi removal path: $path" >&2; return 1 ;;
+                esac
+                rm -rf "/$path"
+            done < "$REPO_DIR/system/kasasagi/remove-paths"
+            rsync $opts "$REPO_DIR/system/kasasagi/airootfs/" / || return 1
+            ;;
+    esac
     if [ -d "$REPO_DIR/system/$ed/airootfs" ]; then
         rsync $opts "$REPO_DIR/system/$ed/airootfs/" / || return 1
     fi
