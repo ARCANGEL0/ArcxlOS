@@ -618,8 +618,10 @@ adw-gtk-theme
 papirus-icon-theme
 ttf-ibm-plex
 ttf-montserrat
+noto-fonts-cjk
 hyprpicker
 satty
+bluetui
 upower
 helix
 weston
