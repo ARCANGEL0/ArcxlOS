@@ -162,7 +162,7 @@ Singleton {
         property color wsAway: accent
         property bool icons: false
         property color island: "transparent"
-        property bool english: false
+        property bool english: true
         property color live: accent
         property color tuned: accent
         property color clock: accentFg
@@ -238,7 +238,7 @@ Singleton {
         property color wsAway: accent
         property bool icons: false
         property color island: "transparent"
-        property bool english: false
+        property bool english: true
         // cyan is what you're jacked into, live: the signal on air, what plays, the levels; yellow stays the frame
         property color live: cyan
         property color tuned: cyan

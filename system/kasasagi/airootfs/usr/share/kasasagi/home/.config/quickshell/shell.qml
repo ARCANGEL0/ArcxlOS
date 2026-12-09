@@ -39,6 +39,24 @@ ShellRoot {
             Sound.play("click");
         }
     }
+    IpcHandler {
+        target: "redteam-launcher"
+        function toggle(): void {
+            RedteamLauncher.toggle();
+        }
+    }
+    IpcHandler {
+        target: "settings"
+        function open(page: string): void {
+            SettingsWindow.open(page);
+        }
+        function toggle(): void {
+            SettingsWindow.toggle();
+        }
+        function close(): void {
+            SettingsWindow.close();
+        }
+    }
 
     Variants {
         model: Quickshell.screens
@@ -102,6 +120,11 @@ ShellRoot {
     Power {}
 
     Launcher {}
+
+    RedteamLauncher {}
+
+    SettingsWindow {}
+    PolkitPrompt {}
 
     Osd {}
 
