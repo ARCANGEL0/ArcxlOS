@@ -2,7 +2,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import "axs" as AXS
 
 // Entry point: one Bar and Backdrop per screen, plus every window and service that isn't a lazy singleton.
 // Run via run.sh (restarts it on crash or Super+Shift+C).
@@ -40,25 +39,6 @@ ShellRoot {
             Sound.play("click");
         }
     }
-    IpcHandler {
-        target: "redteam-launcher"
-        function toggle(): void {
-            RedteamLauncher.toggle();
-        }
-    }
-    IpcHandler {
-        target: "settings"
-        function open(page: string): void {
-            AXS.SettingsWindow.open(page);
-        }
-        function toggle(): void {
-            AXS.SettingsWindow.toggle();
-        }
-        function close(): void {
-            AXS.SettingsWindow.close();
-        }
-    }
-
     Variants {
         model: Quickshell.screens
 
@@ -121,11 +101,6 @@ ShellRoot {
     Power {}
 
     Launcher {}
-
-    RedteamLauncher {}
-
-    AXS.SettingsWindow {}
-    AXS.PolkitPrompt {}
 
     Osd {}
 
