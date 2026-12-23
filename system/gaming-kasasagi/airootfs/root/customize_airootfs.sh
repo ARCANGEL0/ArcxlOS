@@ -138,7 +138,7 @@ fi
 cp -f /etc/pacman.conf /etc/pacman.conf.ax-orig
 sed -i '/^\[options\]/a NoExtract = usr/share/doc/* usr/share/gtk-doc/* usr/share/help/* usr/share/man/* usr/share/info/*\nNoExtract = usr/share/locale/* !usr/share/locale/en_US/* !usr/share/locale/locale.alias' /etc/pacman.conf
 sed -i 's/!check//; s/)$/ !check)/' /etc/makepkg.conf
-AUR_PKGS="anki cliamp mpvpaper bottles duckstation dxvk-bin frozen-bubble geogebra gpu-viewer heroic-games-launcher-bin jupyterlab lact lbreakout2 legendary mission-center playonlinux proton-mail-bin proton-pass-bin proton-vpn-gtk-app protonplus protonup-qt steamcmd streamlink-twitch-gui-bin umu-launcher vkbasalt vkd3d-proton-bin warpinator zotero-bin game-devices-udev"
+AUR_PKGS="anki cliamp mpvpaper bottles dxvk-bin frozen-bubble geogebra gpu-viewer heroic-games-launcher-bin jupyterlab lact lbreakout2 legendary mission-center playonlinux proton-mail-bin proton-pass-bin proton-vpn-gtk-app protonplus protonup-qt steamcmd streamlink-twitch-gui-bin umu-launcher vkbasalt vkd3d-proton-bin warpinator zotero-bin game-devices-udev"
 if [ -d /home/liveuser ]; then
   h=yay; command -v yay >/dev/null 2>&1 || h=paru
   if command -v "$h" >/dev/null 2>&1; then

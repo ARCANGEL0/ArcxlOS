@@ -341,11 +341,6 @@
      "terminal": false
     },
     {
-     "name": "DuckStation",
-     "exec": "duckstation-qt",
-     "terminal": false
-    },
-    {
      "name": "mGBA",
      "exec": "mgba-qt",
      "terminal": false
